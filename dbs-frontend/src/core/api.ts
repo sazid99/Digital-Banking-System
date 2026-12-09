@@ -30,7 +30,13 @@ export interface AuthResponse { access_token: string; token_type: string; user: 
 export interface StaffAuthResponse { access_token: string; token_type: string; staff: StaffUser }
 export interface RegistrationResponse { user: BankUser; account: Account }
 
-export const http = axios.create({ baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api' })
+const defaultApiUrl = import.meta.env.PROD
+  ? 'https://digital-banking-system-82zr.onrender.com/api'
+  : 'http://localhost:8000/api'
+
+export const http = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || defaultApiUrl,
+})
 http.interceptors.request.use((config) => {
   const token = localStorage.getItem('northstar-token')
   if (token) config.headers.Authorization = `Bearer ${token}`

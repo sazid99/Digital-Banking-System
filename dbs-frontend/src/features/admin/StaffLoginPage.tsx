@@ -60,7 +60,13 @@ function StaffLoginForm() {
       navigate('/admin', { replace: true })
     } catch (reason) {
       const detail = axios.isAxiosError(reason) ? reason.response?.data?.detail : undefined
-      setError(typeof detail === 'string' ? detail : 'We could not sign you in. Check your Staff ID and password.')
+      if (typeof detail === 'string') {
+        setError(detail)
+      } else if (axios.isAxiosError(reason) && !reason.response) {
+        setError('Cannot reach Webebank. The banking service may be starting; wait a moment and try again.')
+      } else {
+        setError('We could not sign you in. Check your Staff ID and password.')
+      }
     } finally {
       setBusy(false)
     }
