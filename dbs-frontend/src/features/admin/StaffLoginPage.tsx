@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { ArrowUpRight, BadgeCheck, ShieldCheck, Wallet } from 'lucide-react'
+import { ArrowUpRight, BadgeCheck, Eye, EyeOff, ShieldCheck, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 
@@ -46,6 +46,7 @@ function StaffLoginForm() {
   const navigate = useNavigate()
   const [staffId, setStaffId] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -85,7 +86,27 @@ function StaffLoginForm() {
             <input autoComplete="username" value={staffId} onChange={(event) => setStaffId(event.target.value)} placeholder="Enter your Staff ID" required />
           </label>
           <label>Password
-            <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={12} required />
+            <div className="password-field">
+              <input
+                id="staff-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                minLength={12}
+                required
+              />
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-controls="staff-password"
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
           </label>
           {error && <div className="form-error" role="alert">{error}</div>}
           <button className="button button-primary auth-submit" disabled={busy}>
