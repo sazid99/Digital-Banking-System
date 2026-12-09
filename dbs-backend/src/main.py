@@ -23,7 +23,7 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     yield
 
 
-app = FastAPI(title="Northstar Banking API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Webebank Banking API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,

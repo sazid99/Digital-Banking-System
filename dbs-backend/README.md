@@ -1,4 +1,4 @@
-# Northstar banking API
+# Webebank banking API
 
 The FastAPI application is organized under `src/`: shared models, core
 configuration/security/database code, and feature modules for auth, accounts,

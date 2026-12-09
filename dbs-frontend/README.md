@@ -1,4 +1,4 @@
-# Northstar Digital Banking
+# Webebank Digital Banking
 
 Responsive React + TypeScript banking UI backed by the FastAPI service in
 `../dbs-backend`.

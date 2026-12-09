@@ -35,7 +35,7 @@ function AuthPage({ register = false }: { register?: boolean }) {
   return (
     <main className="auth-page">
       <section className="auth-intro">
-        <Link className="brand brand-light" to="/"><span className="brand-mark"><Wallet size={19} /></span> Northstar</Link>
+        <Link className="brand brand-light" to="/"><span className="brand-mark"><Wallet size={19} /></span> Webebank</Link>
         <div className="auth-message">
           <span className="eyebrow">BANKING, MADE HUMAN</span>
           <h1>Your money.<br /><em>Moving forward.</em></h1>
@@ -45,9 +45,9 @@ function AuthPage({ register = false }: { register?: boolean }) {
         <div className="auth-foot"><ShieldCheck size={16} /> Protected by bank-level encryption</div>
       </section>
       <section className="auth-form-wrap">
-        <div className="auth-mobile-brand"><Link className="brand" to="/"><span className="brand-mark"><Wallet size={19} /></span> Northstar</Link></div>
+        <div className="auth-mobile-brand"><Link className="brand" to="/"><span className="brand-mark"><Wallet size={19} /></span> Webebank</Link></div>
         {register ? <RegistrationFlow /> : <LoginForm />}
-        <div className="auth-legal">© 2025 Northstar Financial · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></div>
+        <div className="auth-legal">© 2025 Webebank · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></div>
       </section>
     </main>
   )
@@ -87,7 +87,7 @@ function LoginForm() {
   return (
     <form className="auth-form" onSubmit={submit}>
       <span className="eyebrow">WELCOME BACK</span>
-      <h2>Sign in to Northstar</h2>
+      <h2>Sign in to Webebank</h2>
       <p className="muted">Use your Customer ID or registered mobile number.</p>
       <label>Customer ID or mobile number
         <input
@@ -106,7 +106,7 @@ function LoginForm() {
         {busy ? 'Signing in…' : 'Secure sign in'}<ArrowUpRight size={17} />
       </button>
       <p className="demo-hint"><BadgeCheck size={16} /> Demo admin: Customer ID 10000001 · PIN 123456</p>
-      <p className="auth-switch">New to Northstar? <Link to="/register">Open a digital account</Link></p>
+      <p className="auth-switch">New to Webebank? <Link to="/register">Open a digital account</Link></p>
     </form>
   )
 }
@@ -207,7 +207,7 @@ function RegistrationFlow() {
       <section className="auth-form account-opened">
         <span className="opened-check"><Check size={25} /></span>
         <span className="eyebrow">ACCOUNT OPENED</span>
-        <h2>Welcome to Northstar</h2>
+        <h2>Welcome to Webebank</h2>
         <p className="muted">Your digital account is ready. Save your Customer ID to sign in.</p>
         <div className="credential-card customer-id-card">
           <span>CUSTOMER ID</span>
@@ -291,7 +291,7 @@ function AppLayout() {
     <div className="app-shell">
       {mobileNav && <button className="mobile-backdrop" onClick={() => setMobileNav(false)} aria-label="Close navigation" />}
       <aside className={`sidebar ${mobileNav ? 'sidebar-open' : ''}`}>
-        <Link className="brand" to="/"><span className="brand-mark"><Wallet size={19} /></span> Northstar</Link>
+        <Link className="brand" to="/"><span className="brand-mark"><Wallet size={19} /></span> Webebank</Link>
         <span className="nav-caption">YOUR BANK</span>
         <nav className="side-nav">{links.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} end={to === '/'} onClick={() => setMobileNav(false)}><Icon size={18} /><span>{label}</span>{label === 'Administration' && <span className="nav-admin">ADMIN</span>}</NavLink>)}</nav>
         <div className="sidebar-bottom">
@@ -310,7 +310,7 @@ function AppLayout() {
           <Route path="/admin" element={<Protected admin><AdminPage /></Protected>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes></main>
-        <footer className="app-footer"><span>© 2025 Northstar Financial</span><span><ShieldCheck size={14} /> Your deposits are protected</span><a href="#support">Support</a></footer>
+        <footer className="app-footer"><span>© 2025 Webebank</span><span><ShieldCheck size={14} /> Your deposits are protected</span><a href="#support">Support</a></footer>
       </div>
     </div>
   )
@@ -399,7 +399,7 @@ function TransferPage() {
 
   return (
     <>
-      <PageHeader eyebrow="MOVE MONEY" title="Send money" subtitle="Fast, secure transfers to any Northstar account." />
+      <PageHeader eyebrow="MOVE MONEY" title="Send money" subtitle="Fast, secure transfers to any Webebank account." />
       <div className="form-layout">
         <section className="panel form-panel">
           <h2>Transfer details</h2>
@@ -429,7 +429,7 @@ function TransferPage() {
           <button type="button" className="button button-primary full-button" disabled={mutation.isPending || form.receiver_account_number.length !== 10 || Number(form.amount) <= 0} onClick={() => { setMessage(''); setOtp(''); setOtpError(''); setOtpOpen(true) }}>Review and send <ArrowUpRight size={17} /></button>
         </section>
         <aside className="transfer-aside">
-          <div className="info-card"><div className="info-icon"><ShieldCheck size={19} /></div><h3>Your money is in safe hands</h3><p>Transfers between Northstar accounts are encrypted and require a verification code.</p><div className="info-feature"><Check size={15} /> No transfer fees</div><div className="info-feature"><Check size={15} /> 24/7 account protection</div></div>
+          <div className="info-card"><div className="info-icon"><ShieldCheck size={19} /></div><h3>Your money is in safe hands</h3><p>Transfers between Webebank accounts are encrypted and require a verification code.</p><div className="info-feature"><Check size={15} /> No transfer fees</div><div className="info-feature"><Check size={15} /> 24/7 account protection</div></div>
           <div className="support-note"><CircleHelp size={17} /><span>Sending to the wrong account?<br /><a href="#support">Contact support</a> before confirming.</span></div>
         </aside>
       </div>
@@ -565,7 +565,7 @@ function RangeInput({ label, value, min, max, step, formatted, onChange }: { lab
 }
 
 function TransactionTable({ transactions, loading, accountId }: { transactions: BankTransaction[]; loading: boolean; accountId?: number }) {
-  return <div className="table-scroll"><table className="transactions-table"><thead><tr><th>TRANSACTION</th><th>DATE</th><th>ACCOUNT</th><th>STATUS</th><th className="align-right">AMOUNT</th></tr></thead><tbody>{transactions.map((item) => { const incoming = item.transaction_type === 'deposit' || (item.transaction_type === 'transfer' && item.receiver_account_id === accountId); return <tr key={item.id}><td><div className="transaction-cell"><span className={`table-icon ${item.transaction_type}`}>{incoming ? <ArrowDownLeft size={17} /> : item.transaction_type === 'withdraw' ? <ArrowUpRight size={17} /> : <ArrowLeftRight size={17} />}</span><span><b>{capitalize(item.transaction_type)}</b><small>{item.description || `${capitalize(item.transaction_type)} transaction`}</small></span></div></td><td>{dateLabel(item.created_at)}</td><td>{item.account_number || 'Northstar account'}</td><td><StatusPill status={item.status} /></td><td className={`align-right transaction-amount ${incoming ? 'positive' : ''}`}>{incoming ? '+' : '−'}{money(item.amount)}</td></tr> })}</tbody></table>{loading && <div className="table-empty">Loading transactions…</div>}{!loading && !transactions.length && <EmptyState title="No transactions yet" description="Your account activity will appear here." icon={<ArrowLeftRight size={20} />} />}</div>
+  return <div className="table-scroll"><table className="transactions-table"><thead><tr><th>TRANSACTION</th><th>DATE</th><th>ACCOUNT</th><th>STATUS</th><th className="align-right">AMOUNT</th></tr></thead><tbody>{transactions.map((item) => { const incoming = item.transaction_type === 'deposit' || (item.transaction_type === 'transfer' && item.receiver_account_id === accountId); return <tr key={item.id}><td><div className="transaction-cell"><span className={`table-icon ${item.transaction_type}`}>{incoming ? <ArrowDownLeft size={17} /> : item.transaction_type === 'withdraw' ? <ArrowUpRight size={17} /> : <ArrowLeftRight size={17} />}</span><span><b>{capitalize(item.transaction_type)}</b><small>{item.description || `${capitalize(item.transaction_type)} transaction`}</small></span></div></td><td>{dateLabel(item.created_at)}</td><td>{item.account_number || 'Webebank account'}</td><td><StatusPill status={item.status} /></td><td className={`align-right transaction-amount ${incoming ? 'positive' : ''}`}>{incoming ? '+' : '−'}{money(item.amount)}</td></tr> })}</tbody></table>{loading && <div className="table-empty">Loading transactions…</div>}{!loading && !transactions.length && <EmptyState title="No transactions yet" description="Your account activity will appear here." icon={<ArrowLeftRight size={20} />} />}</div>
 }
 
 function PageHeader({ eyebrow, title, subtitle, actions }: { eyebrow: string; title: string; subtitle: string; actions?: React.ReactNode }) {
