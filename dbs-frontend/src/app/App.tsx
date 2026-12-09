@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import {
   ArrowDownLeft, ArrowLeftRight, ArrowUpRight, BadgeCheck, Banknote, Bell,
   Calculator, Check, CircleHelp, Clock3, Copy, CreditCard, Download, FileText,
-  LayoutDashboard, LogOut, Menu, Plus, Search, Send, Smartphone, Trash2,
+  Eye, LayoutDashboard, LogOut, Menu, Plus, Search, Send, Smartphone, Trash2,
   ShieldCheck, Snowflake, Users, Wallet, X,
 } from 'lucide-react'
 import {
@@ -55,7 +55,7 @@ const DEMO_MODE = import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === 'tru
 
 function AuthPage({ register = false }: { register?: boolean }) {
   return (
-    <main className="auth-page">
+    <main className={`auth-page auth-center${register ? ' auth-register' : ''}`}>
       <section className="auth-intro">
         <Link className="brand brand-light" to="/"><span className="brand-mark"><Wallet size={19} /></span> Webebank</Link>
         <div className="auth-message">
@@ -69,6 +69,7 @@ function AuthPage({ register = false }: { register?: boolean }) {
       <section className="auth-form-wrap">
         <div className="auth-mobile-brand"><Link className="brand" to="/"><span className="brand-mark"><Wallet size={19} /></span> Webebank</Link></div>
         {register ? <RegistrationFlow /> : <LoginForm />}
+        {!register && <Link className="guest-entry-link" to="/guest"><Eye size={17} /> Explore Webebank as guest <ArrowUpRight size={15} /></Link>}
         <div className="auth-legal">
           © {new Date().getFullYear()} Webebank · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a>
           {DEMO_MODE && <small className="service-disclaimer">Illustrative service · No real funds are moved.</small>}
@@ -76,6 +77,125 @@ function AuthPage({ register = false }: { register?: boolean }) {
       </section>
     </main>
   )
+}
+
+const GUEST_SECTIONS = [
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard, title: 'Your banking overview', subtitle: 'A quick look at the kind of information available in a Webebank account.' },
+  { id: 'payments', label: 'Payments', icon: ArrowLeftRight, title: 'Payments and requests', subtitle: 'See how account holders can move money and submit service requests.' },
+  { id: 'activity', label: 'Transactions', icon: FileText, title: 'Transactions and statements', subtitle: 'Review a sample activity feed and learn what statements include.' },
+  { id: 'planning', label: 'Savings tools', icon: Calculator, title: 'Plan with savings tools', subtitle: 'Explore the calculators available after signing in.' },
+  { id: 'account', label: 'Account details', icon: CreditCard, title: 'Account and security', subtitle: 'A preview of account details and sign-in protections.' },
+] as const
+type GuestSection = (typeof GUEST_SECTIONS)[number]['id']
+
+const GUEST_TRANSACTIONS = [
+  { date: 'Dec 04, 2026', title: 'Incoming transfer', detail: 'Sample transaction', amount: 5000, incoming: true, status: 'Completed' },
+  { date: 'Dec 02, 2026', title: 'Deposit request', detail: 'Sample request', amount: 2000, incoming: true, status: 'Pending' },
+  { date: 'Nov 29, 2026', title: 'Utility payment', detail: 'Sample transaction', amount: 1250, incoming: false, status: 'Completed' },
+]
+
+function GuestPreviewPage() {
+  const [activeSection, setActiveSection] = useState<GuestSection>('overview')
+  const section = GUEST_SECTIONS.find((item) => item.id === activeSection) ?? GUEST_SECTIONS[0]
+  return (
+    <div className="guest-shell">
+      <header className="guest-topbar">
+        <Link className="brand" to="/login"><span className="brand-mark"><Wallet size={19} /></span> Webebank</Link>
+        <span className="guest-topbar-note"><Eye size={16} /> Read-only guest preview</span>
+        <div className="guest-topbar-actions"><Link to="/login" className="guest-signin">Sign in</Link><Link to="/register" className="button button-primary">Open an account</Link></div>
+      </header>
+      <div className="guest-layout">
+        <aside className="guest-sidebar">
+          <div className="guest-side-profile"><span className="guest-avatar">G</span><span><b>Guest view</b><small>Explore Webebank</small></span></div>
+          <nav aria-label="Guest preview sections">
+            {GUEST_SECTIONS.map(({ id, label, icon: Icon }) => <button key={id} className={activeSection === id ? 'active' : ''} aria-current={activeSection === id ? 'page' : undefined} onClick={() => setActiveSection(id)}><Icon size={18} /><span>{label}</span></button>)}
+          </nav>
+          <div className="guest-side-note"><ShieldCheck size={17} /><span>Sample data only.<br />No banking actions are enabled.</span></div>
+        </aside>
+        <main className="guest-main">
+          <div className="guest-disclosure" role="note"><span className="guest-disclosure-icon"><ShieldCheck size={18} /></span><span><b>Guest preview · Read only</b><small>All account details and activity below are fictional examples. No real account or funds are connected.</small></span><span className="sample-tag">SAMPLE DATA</span></div>
+          <PageHeader eyebrow="WEBEBANK PREVIEW" title={section.title} subtitle={section.subtitle} />
+          <GuestSectionContent section={activeSection} onSelect={setActiveSection} />
+        </main>
+      </div>
+      <footer className="guest-footer"><span>© {new Date().getFullYear()} Webebank</span><span>Illustrative service · No real funds are moved</span></footer>
+    </div>
+  )
+}
+
+function GuestSectionContent({ section, onSelect }: { section: GuestSection; onSelect: (section: GuestSection) => void }) {
+  if (section === 'overview') {
+    return (
+      <div className="guest-overview">
+        <div className="guest-overview-top">
+          <section className="guest-balance-card">
+            <div className="guest-balance-head"><span>EXAMPLE SAVINGS ACCOUNT</span><span className="guest-sample-pill">SAMPLE</span></div>
+            <p>Available balance</p>
+            <div className="guest-balance-amount">{money(25400)} <span>BDT</span></div>
+            <div className="guest-account-meta"><span>Account number<b>•••• •••• 4821</b></span><span>Account type<b>Savings</b></span><span>Status<b>Active · sample</b></span></div>
+          </section>
+          <section className="guest-next-step">
+            <span className="guest-next-icon"><CreditCard size={19} /></span>
+            <span className="eyebrow">YOUR ACCOUNT, YOUR WAY</span>
+            <h2>Everyday banking in one place.</h2>
+            <p>Open an account to view your own balance, manage payments, and keep track of activity.</p>
+            <Link to="/register" className="guest-inline-link">See how to get started <ArrowUpRight size={15} /></Link>
+          </section>
+        </div>
+        <section className="panel guest-services">
+          <div className="section-title"><div><h2>Explore banking services</h2><p>Choose a section to see what’s available after sign-in.</p></div><span className="sample-tag">PREVIEW</span></div>
+          <div className="guest-service-grid">
+            {GUEST_SECTIONS.filter((item) => item.id !== 'overview').map(({ id, label, icon: Icon }, index) => <button key={id} className="guest-service-tile" onClick={() => onSelect(id)}><span className={`action-icon action-tone-${index + 1}`}><Icon size={20} /></span><b>{label}</b><span>View preview <ArrowUpRight size={14} /></span></button>)}
+          </div>
+        </section>
+        <section className="panel guest-activity">
+          <div className="section-title"><div><h2>Recent activity</h2><p>Fictional examples of account activity.</p></div><button className="text-link guest-view-link" onClick={() => onSelect('activity')}>View activity <ArrowUpRight size={15} /></button></div>
+          <GuestTransactionList compact />
+        </section>
+      </div>
+    )
+  }
+  if (section === 'payments') {
+    return (
+      <div className="guest-feature-grid">
+        <GuestFeatureCard icon={<Send size={20} />} title="Bank transfers" description="Send money to another account using a saved beneficiary or a 10-digit account number." steps={['Choose a recipient', 'Enter amount and note', 'Review and confirm securely']} />
+        <GuestFeatureCard icon={<ArrowDownLeft size={20} />} title="Deposit and withdrawal requests" description="Submit a request and track its status from your account activity." steps={['Select deposit or withdrawal', 'Enter an amount and description', 'Follow the request status']} />
+        <GuestFeatureCard icon={<Users size={20} />} title="Saved beneficiaries" description="Keep frequently used recipients handy and manage your saved list." steps={['Save a recipient with a nickname', 'Select them for a future transfer', 'Remove saved recipients when needed']} />
+        <GuestActionPanel />
+      </div>
+    )
+  }
+  if (section === 'activity') {
+    return <section className="panel guest-full-activity"><div className="section-title"><div><h2>Example transactions</h2><p>Customer accounts include searchable, filterable activity and printable statements.</p></div><span className="sample-tag">SAMPLE DATA</span></div><GuestTransactionList /></section>
+  }
+  if (section === 'planning') {
+    return (
+      <div className="guest-feature-grid guest-planning-grid">
+        <GuestFeatureCard icon={<Calculator size={20} />} title="Loan EMI calculator" description="Estimate an example monthly payment by adjusting the loan amount, term, and rate." steps={['Set a loan amount', 'Choose a repayment period', 'Review the estimated monthly instalment']} />
+        <GuestFeatureCard icon={<Banknote size={20} />} title="DPS savings calculator" description="Explore how regular monthly savings can add up over a selected savings period." steps={['Choose a monthly contribution', 'Select a savings period', 'See an illustrative savings estimate']} />
+        <GuestActionPanel />
+      </div>
+    )
+  }
+  return (
+    <div className="guest-feature-grid guest-account-grid">
+      <section className="panel guest-detail-panel"><div className="section-title"><div><h2>Example account details</h2><p>These are placeholders, not a real customer profile.</p></div><span className="sample-tag">SAMPLE</span></div><dl className="guest-details"><div><dt>Account holder</dt><dd>Sample Webebank Member</dd></div><div><dt>Customer ID</dt><dd>Created after registration</dd></div><div><dt>Account number</dt><dd>•••• •••• 4821</dd></div><div><dt>Account type</dt><dd>Savings or current</dd></div><div><dt>Account status</dt><dd>Shown in your account overview</dd></div></dl></section>
+      <GuestFeatureCard icon={<ShieldCheck size={20} />} title="Secure account access" description="Registration includes identity details, mobile verification, and a personal banking PIN." steps={['Complete account details', 'Verify the registered mobile number', 'Create a six-digit sign-in PIN']} />
+      <GuestActionPanel />
+    </div>
+  )
+}
+
+function GuestFeatureCard({ icon, title, description, steps }: { icon: React.ReactNode; title: string; description: string; steps: string[] }) {
+  return <section className="panel guest-feature-card"><span className="guest-feature-icon">{icon}</span><h2>{title}</h2><p>{description}</p><ol>{steps.map((step) => <li key={step}>{step}</li>)}</ol><Link to="/login" className="guest-inline-link">Sign in to use this feature <ArrowUpRight size={15} /></Link></section>
+}
+
+function GuestActionPanel() {
+  return <section className="guest-action-panel"><span className="guest-feature-icon"><Wallet size={20} /></span><div><span className="eyebrow">READY WHEN YOU ARE</span><h2>Start with your own account.</h2><p>Register to see your personal account details and use Webebank services.</p><Link to="/register" className="button button-primary">Open an account <ArrowUpRight size={16} /></Link></div></section>
+}
+
+function GuestTransactionList({ compact = false }: { compact?: boolean }) {
+  return <div className={`guest-transaction-list ${compact ? 'compact' : ''}`}>{GUEST_TRANSACTIONS.map((transaction) => <div className="guest-transaction-row" key={transaction.title}><span className={`guest-transaction-icon ${transaction.incoming ? 'incoming' : ''}`}>{transaction.incoming ? <ArrowDownLeft size={18} /> : <ArrowUpRight size={18} />}</span><span className="guest-transaction-description"><b>{transaction.title}</b><small>{transaction.detail} · {transaction.date}</small></span><span className={`guest-transaction-status ${transaction.status === 'Pending' ? 'pending' : ''}`}>{transaction.status}</span><b className={`guest-transaction-amount ${transaction.incoming ? 'incoming' : ''}`}>{transaction.incoming ? '+' : '−'}{money(transaction.amount)}</b></div>)}</div>
 }
 
 function LoginForm() {
@@ -627,6 +747,7 @@ export default function App() {
   const { token } = useAuth()
   return (
     <Routes>
+      <Route path="/guest" element={<GuestPreviewPage />} />
       <Route path="/login" element={token ? <Navigate to="/" replace /> : <AuthPage />} />
       <Route path="/register" element={token ? <Navigate to="/" replace /> : <AuthPage register />} />
       <Route path="/admin/*" element={<AdminEntry />} />
