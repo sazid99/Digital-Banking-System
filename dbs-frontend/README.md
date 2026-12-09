@@ -14,6 +14,7 @@ Locally, the UI connects to `http://localhost:8000/api`. Production builds
 default to the deployed Render API at
 `https://digital-banking-system-82zr.onrender.com/api`. Set `VITE_API_URL` in
 `.env.local` or the hosting provider's environment settings to override either.
+Vite embeds this value at build time, so redeploy after changing it in Netlify.
 
 Run `npm run build` for a production build and `npm run lint` for ESLint.
 
