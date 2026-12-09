@@ -3,6 +3,8 @@
 Responsive React + TypeScript banking UI backed by the FastAPI service in
 `../dbs-backend`.
 
+The production frontend is deployed at <https://webebank.vercel.app>.
+
 ## Run locally
 
 ```bash
@@ -27,9 +29,9 @@ Production environment variables:
 - `VITE_DEMO_MODE=true`
 
 After the first deploy, add the exact Vercel production origin to the Render
-API's comma-separated `CORS_ORIGINS` environment variable. Keep the previous
-Netlify origin until the Vercel site is verified. The current public URL remains
-on Netlify until the production deployment is ready.
+API's comma-separated `CORS_ORIGINS` environment variable. The current Render
+service allows both `https://webebank.vercel.app` and the previous Netlify
+origin for rollback.
 
 The public coursework demo can be enabled at build time with
 `VITE_DEMO_MODE=true`. It shows a shared simulated OTP and demo-only warnings;

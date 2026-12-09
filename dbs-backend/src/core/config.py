@@ -27,5 +27,5 @@ ADMIN_BOOTSTRAP_PASSWORD = os.getenv("ADMIN_BOOTSTRAP_PASSWORD", "")
 ADMIN_BOOTSTRAP_ROLE = os.getenv("ADMIN_BOOTSTRAP_ROLE", "owner").strip().lower()
 CORS_ORIGINS = _csv_env(
     "CORS_ORIGINS",
-    "http://localhost:5173,https://webebank.netlify.app",
+    "http://localhost:5173,https://webebank.netlify.app,https://webebank.vercel.app",
 )

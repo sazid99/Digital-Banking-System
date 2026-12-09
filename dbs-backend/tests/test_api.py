@@ -327,21 +327,19 @@ class BankingApiTest(unittest.TestCase):
                 )
             self.assertEqual(transfer.status_code, 201)
 
-    def test_netlify_origin_is_allowed_for_login_preflight(self) -> None:
-        with TestClient(app) as client:
-            response = client.options(
-                "/api/admin/auth/login",
-                headers={
-                    "Origin": "https://webebank.netlify.app",
-                    "Access-Control-Request-Method": "POST",
-                    "Access-Control-Request-Headers": "content-type",
-                },
-            )
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(
-            response.headers["access-control-allow-origin"],
-            "https://webebank.netlify.app",
-        )
+    def test_deployed_frontend_origins_are_allowed_for_login_preflight(self) -> None:
+        for origin in ("https://webebank.netlify.app", "https://webebank.vercel.app"):
+            with self.subTest(origin=origin), TestClient(app) as client:
+                response = client.options(
+                    "/api/admin/auth/login",
+                    headers={
+                        "Origin": origin,
+                        "Access-Control-Request-Method": "POST",
+                        "Access-Control-Request-Headers": "content-type",
+                    },
+                )
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.headers["access-control-allow-origin"], origin)
 
     def test_production_admin_bootstrap_creates_one_verified_admin(self) -> None:
         Base.metadata.create_all(bind=engine)
