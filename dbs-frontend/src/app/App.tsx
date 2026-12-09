@@ -173,7 +173,9 @@ function RegistrationFlow() {
       email: z.union([z.string().email(), z.literal('')]),
     }).safeParse(form)
     if (!result.success) {
-      setError('Check your name, NID, date of birth, mobile number, and optional email.')
+      setError(DEMO_MODE
+        ? 'Check your fictional name and demo identity details.'
+        : 'Check your name, NID, date of birth, mobile number, and optional email.')
       return
     }
     setForm({ ...form, full_name: result.data.full_name })
@@ -263,19 +265,19 @@ function RegistrationFlow() {
         })}
       </div>
       {step === 1 && <form onSubmit={validateIdentity}>
-        <label>Full legal name<input autoComplete="name" placeholder="As shown on your NID" value={form.full_name} onChange={(event) => setForm({ ...form, full_name: event.target.value })} /></label>
-        <label>National ID number<input inputMode="numeric" maxLength={17} placeholder="10 or 17 digit NID" value={form.nid_number} onChange={(event) => setForm({ ...form, nid_number: event.target.value.replace(/\D/g, '').slice(0, 17) })} /></label>
+        <label>{DEMO_MODE ? 'Fictional demo name' : 'Full legal name'}<input autoComplete={DEMO_MODE ? 'off' : 'name'} placeholder={DEMO_MODE ? 'Course Demo User' : 'As shown on your NID'} value={form.full_name} onChange={(event) => setForm({ ...form, full_name: event.target.value })} /></label>
+        <label>{DEMO_MODE ? 'Fictional demo ID number' : 'National ID number'}<input inputMode="numeric" maxLength={17} autoComplete={DEMO_MODE ? 'off' : undefined} placeholder={DEMO_MODE ? 'Any 10 or 17 digit test number' : '10 or 17 digit NID'} value={form.nid_number} onChange={(event) => setForm({ ...form, nid_number: event.target.value.replace(/\D/g, '').slice(0, 17) })} /></label>
         <div className="field-pair">
-          <label>Date of birth<input type="date" autoComplete="bday" value={form.date_of_birth} onChange={(event) => setForm({ ...form, date_of_birth: event.target.value })} /></label>
-          <label>Mobile number<input type="tel" inputMode="numeric" autoComplete="tel" maxLength={11} placeholder="017XXXXXXXX" value={form.phone_number} onChange={(event) => setForm({ ...form, phone_number: event.target.value.replace(/\D/g, '').slice(0, 11) })} /></label>
+          <label>{DEMO_MODE ? 'Fictional date of birth' : 'Date of birth'}<input type="date" autoComplete={DEMO_MODE ? 'off' : 'bday'} value={form.date_of_birth} onChange={(event) => setForm({ ...form, date_of_birth: event.target.value })} /></label>
+          <label>{DEMO_MODE ? 'Fictional mobile number' : 'Mobile number'}<input type="tel" inputMode="numeric" autoComplete={DEMO_MODE ? 'off' : 'tel'} maxLength={11} placeholder={DEMO_MODE ? '017XXXXXXXX (fictional)' : '017XXXXXXXX'} value={form.phone_number} onChange={(event) => setForm({ ...form, phone_number: event.target.value.replace(/\D/g, '').slice(0, 11) })} /></label>
         </div>
         <label>Account type<select value={form.account_type} onChange={(event) => setForm({ ...form, account_type: event.target.value === 'current' ? 'current' : 'savings' })}><option value="savings">Savings account</option><option value="current">Current account</option></select></label>
-        <label>Email for e-statements <span className="optional">(optional)</span><input type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>
+        {!DEMO_MODE && <label>Email for e-statements <span className="optional">(optional)</span><input type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>}
         {error && <div className="form-error" role="alert">{error}</div>}
         <button className="button button-primary auth-submit">Continue to mobile verification <ArrowUpRight size={17} /></button>
       </form>}
       {step === 2 && <form onSubmit={verifyOtp}>
-        <div className="step-explainer">        <span className="step-icon"><Smartphone size={18} /></span><div><b>Verify your mobile</b><small>Enter the one-time code to confirm your number.</small></div></div>
+        <div className="step-explainer">        <span className="step-icon"><Smartphone size={18} /></span><div><b>{DEMO_MODE ? 'Simulated mobile verification' : 'Verify your mobile'}</b><small>{DEMO_MODE ? 'Use the shared demo code; no SMS is sent.' : 'Enter the one-time code to confirm your number.'}</small></div></div>
         {DEMO_MODE && <div className="otp-demo-banner"><BadgeCheck size={16} /> Demo OTP: <strong>{DEMO_OTP}</strong> · No SMS is sent</div>}
         <label className="pin-label">6-digit verification code</label>
         <PinInput label="Mobile verification OTP" value={otp} onChange={setOtp} autoFocus />
