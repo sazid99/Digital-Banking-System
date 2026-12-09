@@ -1,0 +1,89 @@
+# Digital Banking System
+
+A full-stack coursework demo for digital banking workflows, built with FastAPI
+and React. It includes customer onboarding, account management, simulated
+transfers, deposit and withdrawal requests, transaction history, and a
+staff-only administration dashboard.
+
+> **Course project demo only.** This is not a real bank and does not move real
+> money or perform real identity verification. Use fictional information only.
+> The public demo uses a shared simulated OTP shown in the app; never use real
+> customer data, passwords, phone numbers, or identity documents.
+
+## Live demo
+
+- **Web app:** <https://webebank.netlify.app>
+- **API health:** <https://digital-banking-system-82rz.onrender.com/health>
+- **API documentation:** <https://digital-banking-system-82rz.onrender.com/docs>
+
+The free backend may sleep while idle, so the first request can take a little
+while to respond.
+
+## Features
+
+- Customer registration, simulated mobile verification, and PIN login
+- Savings and current accounts with a simulated welcome balance
+- Account-to-account transfers and saved beneficiaries
+- Deposit and withdrawal requests with admin approval
+- Searchable transaction history and printable statements
+- Loan EMI and savings/DPS calculators
+- Staff-only dashboard for reviewing members, account status, and requests
+- Responsive React interface with client-side form validation
+
+## Tech stack
+
+- **Backend:** Python 3.14+, FastAPI, SQLAlchemy, PostgreSQL
+- **Frontend:** React, TypeScript, Vite, React Router, TanStack Query, Zustand
+- **Hosting:** Render (API) and Netlify (web app)
+
+## Run locally
+
+Prerequisites: Python 3.14 or newer, [uv](https://docs.astral.sh/uv/), and
+Node.js with npm.
+
+1. Start the backend:
+
+   ```bash
+   cd dbs-backend
+   uv sync
+   if [ ! -f .env ]; then cp .env.example .env; fi
+   uv run uvicorn src.main:app --reload
+   ```
+
+   The example configuration uses a local SQLite database. Keep `.env` private
+   and replace any local demo secrets before using a non-demo environment.
+
+2. In another terminal, start the frontend:
+
+   ```bash
+   cd dbs-frontend
+   npm install
+   npm run dev
+   ```
+
+   Open <http://localhost:5173>. During local development, the frontend uses
+   `http://localhost:8000/api` by default.
+
+## Public demo configuration
+
+The deployed coursework demo enables a dedicated backend `DEMO_MODE=true`
+flag while keeping `APP_ENV=production`; the frontend build uses
+`VITE_DEMO_MODE=true` to show the matching demo notice and OTP instructions.
+No SMS is sent. Set both flags to `false` and redeploy to disable public demo
+registration and show the non-demo UI. Do not enable this mode for real
+banking, real customers, or real funds.
+
+For production deployments, configure environment variables in Render and
+Netlify rather than committing `.env` files. Set Netlify's `VITE_API_URL` to
+the backend API base URL ending in `/api`; Vite embeds it during the build, so
+redeploy after changing it.
+
+## Project layout
+
+```text
+dbs-backend/   FastAPI service, database models, and API feature modules
+dbs-frontend/  React app, shared client state, and feature modules
+```
+
+See [backend setup and API notes](./dbs-backend/README.md) and
+[frontend setup](./dbs-frontend/README.md) for more details.

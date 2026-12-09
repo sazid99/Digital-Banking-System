@@ -12,9 +12,13 @@ npm run dev
 
 Locally, the UI connects to `http://localhost:8000/api`. Production builds
 default to the deployed Render API at
-`https://digital-banking-system-82zr.onrender.com/api`. Set `VITE_API_URL` in
+`https://digital-banking-system-82rz.onrender.com/api`. Set `VITE_API_URL` in
 `.env.local` or the hosting provider's environment settings to override either.
 Vite embeds this value at build time, so redeploy after changing it in Netlify.
+
+The public coursework demo can be enabled at build time with
+`VITE_DEMO_MODE=true`. It shows a shared simulated OTP and demo-only warnings;
+never use real identity or banking data.
 
 Run `npm run build` for a production build and `npm run lint` for ESLint.
 
