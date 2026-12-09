@@ -68,9 +68,11 @@ function AuthPage({ register = false }: { register?: boolean }) {
       </section>
       <section className="auth-form-wrap">
         <div className="auth-mobile-brand"><Link className="brand" to="/"><span className="brand-mark"><Wallet size={19} /></span> Webebank</Link></div>
-        {DEMO_MODE && <div className="demo-mode-banner" role="note">Sandbox environment · Balances and transfers are simulated; no real funds move. Use sample information only.</div>}
         {register ? <RegistrationFlow /> : <LoginForm />}
-        <div className="auth-legal">© 2025 Webebank · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></div>
+        <div className="auth-legal">
+          © {new Date().getFullYear()} Webebank · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a>
+          {DEMO_MODE && <small className="service-disclaimer">Illustrative service · No real funds are moved.</small>}
+        </div>
       </section>
     </main>
   )
@@ -329,7 +331,7 @@ function AppLayout() {
       </aside>
       <div className="main-column">
         <header className="topbar"><button className="menu-toggle icon-btn" onClick={() => setMobileNav(!mobileNav)} aria-label="Toggle menu">{mobileNav ? <X size={20} /> : <Menu size={20} />}</button><div className="breadcrumb">Workspace <span>/</span> <b>{pageName}</b></div><div className="topbar-actions"><span className="secure-label"><ShieldCheck size={15} /> Secure session</span><button className="icon-btn notification-btn" aria-label="Notifications"><Bell size={18} /><i /></button><span className="avatar avatar-small">{initials(user?.full_name)}</span></div></header>
-        <main className="page-content">{DEMO_MODE && <div className="demo-mode-banner" role="note">Sandbox environment · Balances and transfers are simulated; no real funds move.</div>}{staffUser ? <Protected admin><AdminPage /></Protected> : <Routes>
+        <main className="page-content">{staffUser ? <Protected admin><AdminPage /></Protected> : <Routes>
           <Route path="/" element={staffUser ? <Navigate to="/admin" replace /> : <Dashboard />} />
           <Route path="/transfer" element={<TransferPage />} />
           <Route path="/requests" element={<RequestPage />} />
@@ -337,7 +339,7 @@ function AppLayout() {
           <Route path="/calculator" element={<CalculatorPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>}</main>
-        <footer className="app-footer"><span>© 2025 Webebank</span><span><ShieldCheck size={14} /> {DEMO_MODE ? 'Sandbox · Simulated transactions' : 'Account security'}</span><a href="#support">Support</a></footer>
+        <footer className="app-footer"><span>© {new Date().getFullYear()} Webebank</span><span><ShieldCheck size={14} /> {DEMO_MODE ? 'Illustrative service · No real funds are moved' : 'Account security'}</span><a href="#support">Support</a></footer>
       </div>
     </div>
   )

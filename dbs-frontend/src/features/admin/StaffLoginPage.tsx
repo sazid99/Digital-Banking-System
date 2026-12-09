@@ -32,7 +32,7 @@ export function StaffLoginPage() {
             <button className="button button-primary auth-submit" onClick={signOut}>Sign out and continue <ArrowUpRight size={17} /></button>
             <p className="auth-switch">Looking for personal banking? <Link to="/login">Customer sign in</Link></p>
           </div>
-          <div className="auth-legal">© 2025 Webebank · Staff access</div>
+          <div className="auth-legal">© {new Date().getFullYear()} Webebank · Staff access</div>
         </section>
       </main>
     )
@@ -121,7 +121,7 @@ function StaffLoginForm() {
           {import.meta.env.DEV && <p className="demo-hint"><BadgeCheck size={16} /> Local development access: Staff ID 10000001 · password LocalOnly-Admin-456</p>}
           <p className="auth-switch">Customer? <Link to="/login">Go to customer sign in</Link></p>
         </form>
-        <div className="auth-legal">© 2025 Webebank · Staff access</div>
+        <div className="auth-legal">© {new Date().getFullYear()} Webebank · Staff access</div>
       </section>
     </main>
   )
