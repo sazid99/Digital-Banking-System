@@ -31,7 +31,7 @@ export interface StaffAuthResponse { access_token: string; token_type: string; s
 export interface RegistrationResponse { user: BankUser; account: Account }
 
 const defaultApiUrl = import.meta.env.PROD
-  ? 'https://digital-banking-system-82zr.onrender.com/api'
+  ? 'https://digital-banking-system-82rz.onrender.com/api'
   : 'http://localhost:8000/api'
 
 export const http = axios.create({
