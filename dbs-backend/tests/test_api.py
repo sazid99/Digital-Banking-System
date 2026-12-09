@@ -7,6 +7,7 @@ os.environ["SECRET_KEY"] = "test-signing-key-with-at-least-thirty-two-bytes"
 os.environ["APP_ENV"] = "development"
 os.environ["SEED_ADMIN"] = "true"
 os.environ["ADMIN_BOOTSTRAP_ENABLED"] = "false"
+os.environ.pop("CORS_ORIGINS", None)
 
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -248,6 +249,22 @@ class BankingApiTest(unittest.TestCase):
             self.assertIsNone(
                 db.scalar(select(Staff.id).where(Staff.staff_id == "10000001"))
             )
+
+    def test_netlify_origin_is_allowed_for_login_preflight(self) -> None:
+        with TestClient(app) as client:
+            response = client.options(
+                "/api/admin/auth/login",
+                headers={
+                    "Origin": "https://webebank.netlify.app",
+                    "Access-Control-Request-Method": "POST",
+                    "Access-Control-Request-Headers": "content-type",
+                },
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.headers["access-control-allow-origin"],
+            "https://webebank.netlify.app",
+        )
 
     def test_production_admin_bootstrap_creates_one_verified_admin(self) -> None:
         Base.metadata.create_all(bind=engine)

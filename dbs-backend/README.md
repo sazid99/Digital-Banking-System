@@ -18,6 +18,10 @@ explicitly enables a local-only staff account (`10000001` /
 OTP is `482910` locally and is disabled in production because an SMS
 verification provider is not configured.
 
+The default CORS allowlist includes the local Vite app and
+`https://webebank.netlify.app`. Override `CORS_ORIGINS` with a comma-separated
+list when using a different frontend origin.
+
 For a first production admin, set `ADMIN_BOOTSTRAP_ENABLED=true` and provide
 `ADMIN_BOOTSTRAP_PASSWORD` in the hosting provider's environment settings.
 The default staff ID is `10000001`; optionally set `ADMIN_BOOTSTRAP_STAFF_ID`,
