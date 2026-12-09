@@ -1,0 +1,19 @@
+# Keep local credentials and environment files out of Git.
+.env
+.env.*
+!.env.example
+
+# Python local environments and generated files.
+**/.venv/
+**/__pycache__/
+*.py[cod]
+*.sqlite3
+
+# Node dependencies and build output.
+**/node_modules/
+**/dist/
+
+# Editor and operating-system files.
+.vscode/
+.idea/
+.DS_Store
