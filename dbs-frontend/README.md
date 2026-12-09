@@ -14,7 +14,22 @@ Locally, the UI connects to `http://localhost:8000/api`. Production builds
 default to the deployed Render API at
 `https://digital-banking-system-82rz.onrender.com/api`. Set `VITE_API_URL` in
 `.env.local` or the hosting provider's environment settings to override either.
-Vite embeds this value at build time, so redeploy after changing it in Netlify.
+Vite embeds this value at build time, so redeploy after changing it.
+
+## Deploy to Vercel
+
+The repository includes `vercel.json` for React Router deep links. Import the
+GitHub repository into Vercel and set its **Root Directory** to `dbs-frontend`.
+Use the Vite defaults (`npm run build`, output directory `dist`) and set these
+Production environment variables:
+
+- `VITE_API_URL=https://digital-banking-system-82rz.onrender.com/api`
+- `VITE_DEMO_MODE=true`
+
+After the first deploy, add the exact Vercel production origin to the Render
+API's comma-separated `CORS_ORIGINS` environment variable. Keep the previous
+Netlify origin until the Vercel site is verified. The current public URL remains
+on Netlify until the production deployment is ready.
 
 The public coursework demo can be enabled at build time with
 `VITE_DEMO_MODE=true`. It shows a shared simulated OTP and demo-only warnings;

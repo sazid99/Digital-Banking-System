@@ -59,9 +59,9 @@ function AuthPage({ register = false }: { register?: boolean }) {
       <section className="auth-intro">
         <Link className="brand brand-light" to="/"><span className="brand-mark"><Wallet size={19} /></span> Webebank</Link>
         <div className="auth-message">
-          <span className="eyebrow">BANKING, MADE HUMAN</span>
-          <h1>Your money.<br /><em>Moving forward.</em></h1>
-          <p>Everyday account tools to help you keep track of what matters.</p>
+          <span className="eyebrow">BANKING FOR EVERYDAY LIFE</span>
+          <h1>Your finances,<br /><em>in good hands.</em></h1>
+          <p>Move money, manage your accounts, and plan what comes next — all in one place.</p>
           <div className="auth-proof"><span>Accounts, transfers, and insights in one place.</span></div>
         </div>
         <div className="auth-foot"><ShieldCheck size={16} /> Account access protected with PIN security</div>
@@ -358,6 +358,13 @@ function Dashboard() {
   const historyQuery = useQuery({ queryKey: ['history'], queryFn: () => api.history() })
   const account = accountQuery.data
   const transactions = historyQuery.data ?? []
+  const quickServices = [
+    { to: '/transfer', label: 'Bank transfer', detail: 'Send money', icon: Send },
+    { to: '/requests?type=deposit', label: 'Add money', detail: 'Deposit request', icon: ArrowDownLeft },
+    { to: '/requests?type=withdraw', label: 'Withdraw', detail: 'Cash out', icon: ArrowUpRight },
+    { to: '/history', label: 'Transactions', detail: 'View activity', icon: FileText },
+    { to: '/calculator', label: 'Plan & save', detail: 'Savings tools', icon: Calculator },
+  ]
   const copyNumber = async () => {
     if (!account?.account_number) return
     await navigator.clipboard.writeText(account.account_number)
@@ -366,7 +373,7 @@ function Dashboard() {
   }
   return (
     <>
-      <div className="page-heading"><div><span className="eyebrow">{greeting()}</span><h1>Good morning, {user?.full_name?.split(' ')[0] || 'there'} <span className="wave">✦</span></h1><p>Here’s what’s happening with your money today.</p></div><button className="button button-outline" onClick={() => window.print()}><Download size={16} /> Download overview</button></div>
+      <div className="page-heading"><div><span className="eyebrow">PERSONAL BANKING</span><h1>Welcome back, {user?.full_name?.split(' ')[0] || 'there'} <span className="wave">✦</span></h1><p>Here’s your account overview for today.</p></div><button className="button button-outline" onClick={() => window.print()}><Download size={16} /> Download overview</button></div>
       {accountQuery.isError && <InlineError message={apiError(accountQuery.error, 'Could not load your account. Verify the API is running.')} />}
       {historyQuery.isError && <InlineError message={apiError(historyQuery.error, 'Could not load recent activity.')} />}
       <div className="dashboard-grid">
@@ -379,7 +386,7 @@ function Dashboard() {
           <button className="account-copy" onClick={copyNumber}><b>{account?.account_number || (accountQuery.isLoading ? 'Loading account…' : 'Account unavailable')}</b>{copied ? <Check size={16} /> : <Copy size={15} />}{copied && <span>Copied</span>}</button>
           <div className="card-watermark"><Wallet size={130} /></div>
         </section>
-        <section className="quick-card panel"><div className="section-title"><div><h2>Quick actions</h2><p>What would you like to do?</p></div><span className="title-icon"><ArrowUpRight size={17} /></span></div><div className="quick-actions"><Link to="/transfer" className="quick-action"><span className="action-icon action-send"><Send size={19} /></span><b>Send money</b><small>Instant transfer</small></Link><Link to="/requests?type=deposit" className="quick-action"><span className="action-icon action-deposit"><ArrowDownLeft size={20} /></span><b>Add money</b><small>Deposit funds</small></Link><Link to="/requests?type=withdraw" className="quick-action"><span className="action-icon action-withdraw"><ArrowUpRight size={20} /></span><b>Withdraw</b><small>Move your money</small></Link></div></section>
+        <section className="quick-card panel"><div className="section-title"><div><h2>Quick banking</h2><p>Everyday services, right at your fingertips.</p></div><span className="title-icon"><ArrowUpRight size={17} /></span></div><div className="quick-actions">{quickServices.map(({ to, label, detail, icon: Icon }, index) => <Link key={to} to={to} className="quick-action"><span className={`action-icon action-tone-${index + 1}`}><Icon size={19} /></span><b>{label}</b><small>{detail}</small></Link>)}</div></section>
         <section className="transactions-panel panel"><div className="section-title"><div><h2>Recent activity</h2><p>Your latest account movements</p></div><Link className="text-link" to="/history">View all <ArrowUpRight size={15} /></Link></div><TransactionTable transactions={transactions.slice(0, 5)} loading={historyQuery.isLoading} accountId={account?.id} /></section>
         <section className="insight-card"><span className="insight-orb"><SparkleIcon /></span><span className="eyebrow">A LITTLE MORE CLARITY</span><h2>Make your next move<br />a confident one.</h2><p>Explore your savings potential with our simple calculators.</p><Link to="/calculator" className="insight-link">Explore calculators <ArrowUpRight size={15} /></Link><div className="insight-lines" /></section>
       </div>
@@ -613,7 +620,6 @@ function InlineError({ message }: { message: string }) { return <div className="
 function SparkleIcon() { return <Plus size={22} /> }
 function capitalize(value: string) { return value ? value[0].toUpperCase() + value.slice(1) : value }
 function initials(value?: string) { return value?.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase() || 'NS' }
-function greeting() { const hour = new Date().getHours(); return hour < 12 ? 'YOUR FINANCIAL OVERVIEW' : hour < 17 ? 'YOUR FINANCIAL OVERVIEW' : 'YOUR FINANCIAL OVERVIEW' }
 function titleForPath(path: string) { return ({ '/': 'Overview', '/transfer': 'Send money', '/requests': 'Deposit & withdraw', '/history': 'Transactions', '/calculator': 'Calculators', '/admin': 'Administration' } as Record<string, string>)[path] || 'Overview' }
 function apiError(error: unknown, fallback: string) { if (typeof error === 'object' && error && 'response' in error) { const data = (error as { response?: { data?: { detail?: string } } }).response?.data; if (typeof data?.detail === 'string') return data.detail } return fallback }
 

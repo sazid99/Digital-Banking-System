@@ -26,9 +26,10 @@ funds move. The UI warns visitors to use fictional identity details. Never use
 this mode for real customers or real money. Keep `DEMO_MODE` false to block
 public registration and transfers.
 
-The default CORS allowlist includes the local Vite app and
-`https://webebank.netlify.app`. Override `CORS_ORIGINS` with a comma-separated
-list when using a different frontend origin.
+The default CORS allowlist includes the local Vite app and the current
+`https://webebank.netlify.app` frontend. When moving the frontend to Vercel,
+add its exact production origin to the Render service's comma-separated
+`CORS_ORIGINS` value, keeping the old origin until cutover is verified.
 
 For a first production admin, set `ADMIN_BOOTSTRAP_ENABLED=true` and provide
 `ADMIN_BOOTSTRAP_PASSWORD` in the hosting provider's environment settings.

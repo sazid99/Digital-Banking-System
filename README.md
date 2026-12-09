@@ -12,7 +12,7 @@ staff-only administration dashboard.
 
 ## Live demo
 
-- **Web app:** <https://webebank.netlify.app>
+- **Web app:** <https://webebank.netlify.app> (current; Vercel migration in progress)
 - **API health:** <https://digital-banking-system-82rz.onrender.com/health>
 - **API documentation:** <https://digital-banking-system-82rz.onrender.com/docs>
 
@@ -35,7 +35,7 @@ while to respond.
 
 - **Backend:** Python 3.14+, FastAPI, SQLAlchemy, PostgreSQL
 - **Frontend:** React, TypeScript, Vite, React Router, TanStack Query, Zustand
-- **Hosting:** Render (API) and Netlify (web app)
+- **Hosting:** Render (API); web app currently on Netlify and being migrated to Vercel
 
 ## Run locally
 
@@ -74,10 +74,26 @@ No SMS is sent. Set both flags to `false` and redeploy to disable public demo
 registration and show the non-demo UI. Do not enable this mode for real
 banking, real customers, or real funds.
 
-For production deployments, configure environment variables in Render and
-Netlify rather than committing `.env` files. Set Netlify's `VITE_API_URL` to
-the backend API base URL ending in `/api`; Vite embeds it during the build, so
-redeploy after changing it.
+## Move the frontend to Vercel
+
+The Vercel SPA rewrite is configured in `dbs-frontend/vercel.json`. To create
+the production deployment:
+
+1. Import `sazid99/Digital-Banking-System` into Vercel and set **Root
+   Directory** to `dbs-frontend`. Vercel should detect Vite; the build command
+   is `npm run build` and the output directory is `dist`.
+2. Set `VITE_API_URL` to
+   `https://digital-banking-system-82rz.onrender.com/api` and
+   `VITE_DEMO_MODE` to `true` in the Vercel production environment.
+3. After the first deployment, add its exact production origin (for example,
+   `https://<your-project>.vercel.app`) to the Render API's comma-separated
+   `CORS_ORIGINS` value. Keep the existing origin during the transition, then
+   remove `https://webebank.netlify.app` after the Vercel site is verified.
+4. Verify login, registration, and dashboard data on the Vercel URL before
+   changing the public link above or disabling the Netlify site.
+
+Vite embeds `VITE_*` values during the build, so redeploy after changing them.
+Keep hosting credentials and `.env` files out of Git.
 
 ## Project layout
 
