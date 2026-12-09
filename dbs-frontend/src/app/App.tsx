@@ -328,15 +328,14 @@ function AppLayout() {
       </aside>
       <div className="main-column">
         <header className="topbar"><button className="menu-toggle icon-btn" onClick={() => setMobileNav(!mobileNav)} aria-label="Toggle menu">{mobileNav ? <X size={20} /> : <Menu size={20} />}</button><div className="breadcrumb">Workspace <span>/</span> <b>{pageName}</b></div><div className="topbar-actions"><span className="secure-label"><ShieldCheck size={15} /> Secure session</span><button className="icon-btn notification-btn" aria-label="Notifications"><Bell size={18} /><i /></button><span className="avatar avatar-small">{initials(user?.full_name)}</span></div></header>
-        <main className="page-content"><Routes>
+        <main className="page-content">{staffUser ? <Protected admin><AdminPage /></Protected> : <Routes>
           <Route path="/" element={staffUser ? <Navigate to="/admin" replace /> : <Dashboard />} />
           <Route path="/transfer" element={<TransferPage />} />
           <Route path="/requests" element={<RequestPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/calculator" element={<CalculatorPage />} />
-          <Route path="/admin" element={<Protected admin><AdminPage /></Protected>} />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes></main>
+        </Routes>}</main>
         <footer className="app-footer"><span>© 2025 Webebank</span><span><ShieldCheck size={14} /> Your deposits are protected</span><a href="#support">Support</a></footer>
       </div>
     </div>
@@ -621,7 +620,6 @@ export default function App() {
     <Routes>
       <Route path="/login" element={token ? <Navigate to="/" replace /> : <AuthPage />} />
       <Route path="/register" element={token ? <Navigate to="/" replace /> : <AuthPage register />} />
-      <Route path="/admin" element={<AdminEntry />} />
       <Route path="/admin/*" element={<AdminEntry />} />
       <Route path="/*" element={<Protected><AppLayout /></Protected>} />
     </Routes>
