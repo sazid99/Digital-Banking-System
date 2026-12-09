@@ -50,6 +50,8 @@ uv run python -m unittest discover -s tests -v
 ## API
 
 Service status: `/` and `/health`. Interactive docs: `/docs`.
+Account balances and transaction amounts are denominated in Bangladeshi Taka
+(BDT/৳).
 
 - `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
 - `GET /api/accounts/me`, `GET/POST /api/accounts`
@@ -65,7 +67,7 @@ Service status: `/` and `/health`. Interactive docs: `/docs`.
 Registration validates a Bangladesh mobile number, a 10- or 17-digit NID, date
 of birth, simulated OTP, and six-digit PIN. It generates an eight-digit
 Customer ID and creates the selected savings/current account with a 1,000.00
-welcome balance in one database transaction. The new user's KYC status is
+BDT welcome balance in one database transaction. The new user's KYC status is
 `pending`. Login accepts Customer ID or mobile number plus PIN. Transfers lock
 source and receiver accounts, require the simulated transaction OTP, validate
 account status and funds, and update balances atomically. Deposit/withdraw

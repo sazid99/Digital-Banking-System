@@ -33,3 +33,6 @@ The app includes step-based e-KYC onboarding with a simulated OTP, Customer
 ID/mobile-number plus PIN login, account overview, OTP-confirmed transfers,
 deposit and withdrawal requests, transaction statements and filters, beneficiary
 management, loan/DPS calculators, and role-protected admin tools.
+
+All account balances, transaction amounts, and calculator values are displayed
+in Bangladeshi Taka (BDT/৳).

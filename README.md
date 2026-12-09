@@ -23,6 +23,7 @@ while to respond.
 
 - Customer registration, simulated mobile verification, and PIN login
 - Savings and current accounts with a simulated welcome balance
+- Account balances, transfers, and calculators denominated in Bangladeshi Taka (BDT/৳)
 - Account-to-account transfers and saved beneficiaries
 - Deposit and withdrawal requests with admin approval
 - Searchable transaction history and printable statements

@@ -18,7 +18,7 @@ import { authApi } from '../features/auth/api'
 import { PinInput } from '../features/auth/PinInput'
 
 const money = (value: number | string | null | undefined) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(value ?? 0))
+  `৳${new Intl.NumberFormat('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value ?? 0))}`
 
 const dateLabel = (value: string) => new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
@@ -372,7 +372,7 @@ function Dashboard() {
       <div className="dashboard-grid">
         <section className="balance-card">
           <div className="balance-top"><span><span className="live-dot" /> AVAILABLE BALANCE</span><button className="balance-menu"><span>•••</span></button></div>
-          <div className="balance-amount">{money(account?.balance)}<span>USD</span></div>
+          <div className="balance-amount">{money(account?.balance)}<span>BDT</span></div>
           <div className="balance-meta"><span>Everyday {account?.account_type || 'savings'} account</span><span className="balance-status"><i /> {account?.status || 'Active'}</span></div>
           <div className="balance-divider" />
           <div className="account-number-label">YOUR ACCOUNT NUMBER</div>
@@ -457,10 +457,10 @@ function TransferPage() {
             <button type="button" className="button button-outline" disabled={!nickname.trim() || beneficiaryMutation.isPending} onClick={() => beneficiaryMutation.mutate()}>{beneficiaryMutation.isPending ? 'Saving…' : 'Save recipient'}</button>
           </div>}
           <label>Amount
-            <div className="amount-field"><span>$</span><input type="number" min="0.01" step="0.01" placeholder="0.00" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} /><span>USD</span></div>
+            <div className="amount-field"><span>৳</span><input type="number" min="0.01" step="0.01" placeholder="0.00" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} /><span>BDT</span></div>
           </label>
           <label>Note <span className="optional">(optional)</span><textarea rows={3} maxLength={140} placeholder="What’s this transfer for?" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></label>
-          <div className="transfer-summary"><span><ShieldCheck size={16} /> Secure, instant transfer</span><span>Fee <b>$0.00</b></span></div>
+          <div className="transfer-summary"><span><ShieldCheck size={16} /> Secure, instant transfer</span><span>Fee <b>{money(0)}</b></span></div>
           <button type="button" className="button button-primary full-button" disabled={mutation.isPending || form.receiver_account_number.length !== 10 || Number(form.amount) <= 0} onClick={() => { setMessage(''); setOtp(''); setOtpError(''); setOtpOpen(true) }}>Review and send <ArrowUpRight size={17} /></button>
         </section>
         <aside className="transfer-aside">
@@ -510,7 +510,7 @@ function RequestPage() {
     onError: (reason) => setMessage(apiError(reason, 'Could not submit your request.')),
   })
   const requests = (historyQuery.data ?? []).filter((item) => item.transaction_type === 'deposit' || item.transaction_type === 'withdraw')
-  return <><PageHeader eyebrow="ACCOUNT SERVICES" title="Deposit & withdraw" subtitle="Move money in and out of your account with ease." /><div className="request-layout"><section className="panel request-form"><div className="segmented-control"><button className={kind === 'deposit' ? 'selected' : ''} onClick={() => setKind('deposit')}><ArrowDownLeft size={17} /> Deposit</button><button className={kind === 'withdraw' ? 'selected' : ''} onClick={() => setKind('withdraw')}><ArrowUpRight size={17} /> Withdraw</button></div><h2>{kind === 'deposit' ? 'Add money to your account' : 'Withdraw from your account'}</h2><p className="muted">{kind === 'deposit' ? 'Request a deposit and track its approval below.' : 'Request a withdrawal from your available balance.'}</p>{message && <div className={mutation.isError ? 'form-error' : 'success-message'}>{message}</div>}<label>Amount<div className="amount-field"><span>$</span><input type="number" min="0.01" step="0.01" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value)} /><span>USD</span></div></label><div className="request-notice"><Clock3 size={17} /><span>Requests are reviewed by our banking team. You’ll see status updates here.</span></div><button className="button button-primary full-button" disabled={mutation.isPending || Number(amount) <= 0} onClick={() => { setMessage(''); mutation.mutate() }}>{mutation.isPending ? 'Submitting…' : 'Submit request'} <ArrowUpRight size={17} /></button></section>
+  return <><PageHeader eyebrow="ACCOUNT SERVICES" title="Deposit & withdraw" subtitle="Move money in and out of your account with ease." /><div className="request-layout"><section className="panel request-form"><div className="segmented-control"><button className={kind === 'deposit' ? 'selected' : ''} onClick={() => setKind('deposit')}><ArrowDownLeft size={17} /> Deposit</button><button className={kind === 'withdraw' ? 'selected' : ''} onClick={() => setKind('withdraw')}><ArrowUpRight size={17} /> Withdraw</button></div><h2>{kind === 'deposit' ? 'Add money to your account' : 'Withdraw from your account'}</h2><p className="muted">{kind === 'deposit' ? 'Request a deposit and track its approval below.' : 'Request a withdrawal from your available balance.'}</p>{message && <div className={mutation.isError ? 'form-error' : 'success-message'}>{message}</div>}<label>Amount<div className="amount-field"><span>৳</span><input type="number" min="0.01" step="0.01" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value)} /><span>BDT</span></div></label><div className="request-notice"><Clock3 size={17} /><span>Requests are reviewed by our banking team. You’ll see status updates here.</span></div><button className="button button-primary full-button" disabled={mutation.isPending || Number(amount) <= 0} onClick={() => { setMessage(''); mutation.mutate() }}>{mutation.isPending ? 'Submitting…' : 'Submit request'} <ArrowUpRight size={17} /></button></section>
     <section className="panel request-history"><div className="section-title"><div><h2>Your requests</h2><p>Track deposits and withdrawals</p></div><span className="request-count">{requests.length}</span></div>{historyQuery.isError && <InlineError message={apiError(historyQuery.error, 'Could not load your requests.')} />}{requests.length ? <div className="request-list">{requests.slice(0, 6).map((item) => <div className="request-row" key={item.id}><span className={`table-icon ${item.transaction_type}`} >{item.transaction_type === 'deposit' ? <ArrowDownLeft size={17} /> : <ArrowUpRight size={17} />}</span><div className="request-description"><b>{capitalize(item.transaction_type)}</b><small>{dateLabel(item.created_at)}</small></div><b className="request-value">{money(item.amount)}</b><StatusPill status={item.status} /></div>)}</div> : !historyQuery.isError && <EmptyState title="No requests yet" description="Your deposit and withdrawal requests will show up here." icon={<Clock3 size={20} />} />}</section></div></>
 }
 
