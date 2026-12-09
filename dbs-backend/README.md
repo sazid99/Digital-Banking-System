@@ -41,7 +41,7 @@ uv run python -m unittest discover -s tests -v
 
 ## API
 
-Interactive docs: `/docs`.
+Service status: `/` and `/health`. Interactive docs: `/docs`.
 
 - `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
 - `GET /api/accounts/me`, `GET/POST /api/accounts`

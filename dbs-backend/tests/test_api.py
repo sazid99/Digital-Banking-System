@@ -23,6 +23,17 @@ class BankingApiTest(unittest.TestCase):
     def setUp(self) -> None:
         self.addCleanup(engine.dispose)
 
+    def test_root_and_health_endpoints_are_successful(self) -> None:
+        with TestClient(app) as client:
+            root = client.get("/")
+            root_head = client.head("/")
+            health = client.get("/health")
+        self.assertEqual(root.status_code, 200)
+        self.assertEqual(root.json()["status"], "ok")
+        self.assertEqual(root_head.status_code, 200)
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.json(), {"status": "ok"})
+
     def test_auth_accounts_transactions_beneficiaries_and_admin(self) -> None:
         with TestClient(app) as client:
             admin_login = client.post(

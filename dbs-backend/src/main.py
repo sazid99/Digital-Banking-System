@@ -42,6 +42,11 @@ app.include_router(transactions_router, prefix=api_prefix)
 app.include_router(admin_router, prefix=api_prefix)
 
 
+@app.api_route("/", methods=["GET", "HEAD"], tags=["health"])
+def root() -> dict[str, str]:
+    return {"status": "ok", "service": "Webebank API", "health": "/health"}
+
+
 @app.get("/health", tags=["health"])
 def health() -> dict[str, str]:
     return {"status": "ok"}
