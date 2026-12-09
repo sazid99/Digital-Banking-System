@@ -10,9 +10,10 @@ import {
 } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
-import type { BankTransaction, RegistrationResponse } from '../core/api'
+import { isStaffUser, type BankTransaction, type RegistrationResponse } from '../core/api'
 import { useAuth } from '../core/auth'
 import { api } from '../features/api'
+import { StaffLoginPage } from '../features/admin/StaffLoginPage'
 import { authApi } from '../features/auth/api'
 import { PinInput } from '../features/auth/PinInput'
 
@@ -24,7 +25,7 @@ const dateLabel = (value: string) => new Date(value).toLocaleDateString('en-US',
 function Protected({ children, admin = false }: { children: React.ReactNode; admin?: boolean }) {
   const { token, user } = useAuth()
   if (!token) return <Navigate to="/login" replace />
-  if (admin && user?.role !== 'admin') return <AdminAccessDenied />
+  if (admin && !isStaffUser(user)) return <AdminAccessDenied />
   return <>{children}</>
 }
 
@@ -40,7 +41,7 @@ function AdminAccessDenied() {
         className="button button-outline"
         onClick={() => {
           signOut()
-          navigate('/login', { replace: true })
+          navigate('/admin', { replace: true })
         }}
       >
         Sign out and switch account
@@ -96,8 +97,8 @@ function LoginForm() {
     setBusy(true)
     try {
       const response = await authApi.login(result.data)
-      signIn(response)
-      navigate(response.user.role === 'admin' ? '/admin' : '/')
+      signIn(response.access_token, response.user)
+      navigate('/')
     } catch (reason) {
       setError(apiError(reason, 'We could not sign you in. Check your Customer ID or phone number and PIN.'))
     } finally {
@@ -126,7 +127,6 @@ function LoginForm() {
       <button className="button button-primary auth-submit" disabled={busy}>
         {busy ? 'Signing in…' : 'Secure sign in'}<ArrowUpRight size={17} />
       </button>
-      {import.meta.env.DEV && <p className="demo-hint"><BadgeCheck size={16} /> Demo admin: Customer ID 10000001 · PIN 123456</p>}
       <p className="auth-switch">New to Webebank? <Link to="/register">Open a digital account</Link></p>
     </form>
   )
@@ -300,30 +300,36 @@ function AppLayout() {
   const [mobileNav, setMobileNav] = useState(false)
   const location = useLocation()
   const pageName = titleForPath(location.pathname)
-  const links = [
-    { to: '/', label: 'Overview', icon: LayoutDashboard },
-    { to: '/transfer', label: 'Send money', icon: ArrowLeftRight },
-    { to: '/requests', label: 'Deposit & withdraw', icon: Banknote },
-    { to: '/history', label: 'Transactions', icon: FileText },
-    { to: '/calculator', label: 'Calculators', icon: Calculator },
-  ]
-  if (user?.role === 'admin') links.push({ to: '/admin', label: 'Administration', icon: ShieldCheck })
+  const staffUser = isStaffUser(user)
+  if (staffUser && location.pathname !== '/admin') return <Navigate to="/admin" replace />
+  const links = staffUser
+    ? [{ to: '/admin', label: 'Administration', icon: ShieldCheck }]
+    : [
+        { to: '/', label: 'Overview', icon: LayoutDashboard },
+        { to: '/transfer', label: 'Send money', icon: ArrowLeftRight },
+        { to: '/requests', label: 'Deposit & withdraw', icon: Banknote },
+        { to: '/history', label: 'Transactions', icon: FileText },
+        { to: '/calculator', label: 'Calculators', icon: Calculator },
+      ]
+  const profileDetail = user
+    ? staffUser ? `Staff ID ${user.staff_id}` : user.phone_number || `Customer ID ${user.customer_id}`
+    : ''
   return (
     <div className="app-shell">
       {mobileNav && <button className="mobile-backdrop" onClick={() => setMobileNav(false)} aria-label="Close navigation" />}
       <aside className={`sidebar ${mobileNav ? 'sidebar-open' : ''}`}>
         <Link className="brand" to="/"><span className="brand-mark"><Wallet size={19} /></span> Webebank</Link>
-        <span className="nav-caption">YOUR BANK</span>
+        <span className="nav-caption">{staffUser ? 'STAFF WORKSPACE' : 'YOUR BANK'}</span>
         <nav className="side-nav">{links.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} end={to === '/'} onClick={() => setMobileNav(false)}><Icon size={18} /><span>{label}</span>{label === 'Administration' && <span className="nav-admin">ADMIN</span>}</NavLink>)}</nav>
         <div className="sidebar-bottom">
           <div className="help-card"><span className="help-icon"><CircleHelp size={17} /></span><div><b>Need a hand?</b><small>Our team is here for you.</small></div><ArrowUpRight size={15} /></div>
-          <button className="profile-button" onClick={signOut}><span className="avatar">{initials(user?.full_name)}</span><span className="profile-name"><b>{user?.full_name || 'Member'}</b><small>{user?.phone_number || `Customer ID ${user?.customer_id ?? ''}`}</small></span><LogOut size={17} /></button>
+          <button className="profile-button" onClick={signOut}><span className="avatar">{initials(user?.full_name)}</span><span className="profile-name"><b>{user?.full_name || 'Member'}</b><small>{profileDetail}</small></span><LogOut size={17} /></button>
         </div>
       </aside>
       <div className="main-column">
         <header className="topbar"><button className="menu-toggle icon-btn" onClick={() => setMobileNav(!mobileNav)} aria-label="Toggle menu">{mobileNav ? <X size={20} /> : <Menu size={20} />}</button><div className="breadcrumb">Workspace <span>/</span> <b>{pageName}</b></div><div className="topbar-actions"><span className="secure-label"><ShieldCheck size={15} /> Secure session</span><button className="icon-btn notification-btn" aria-label="Notifications"><Bell size={18} /><i /></button><span className="avatar avatar-small">{initials(user?.full_name)}</span></div></header>
         <main className="page-content"><Routes>
-          <Route path="/" element={user?.role === 'admin' ? <Navigate to="/admin" replace /> : <Dashboard />} />
+          <Route path="/" element={staffUser ? <Navigate to="/admin" replace /> : <Dashboard />} />
           <Route path="/transfer" element={<TransferPage />} />
           <Route path="/requests" element={<RequestPage />} />
           <Route path="/history" element={<HistoryPage />} />
@@ -335,6 +341,12 @@ function AppLayout() {
       </div>
     </div>
   )
+}
+
+function AdminEntry() {
+  const { token, user } = useAuth()
+  if (!token || !isStaffUser(user)) return <StaffLoginPage />
+  return <AppLayout />
 }
 
 function Dashboard() {
@@ -605,5 +617,13 @@ function apiError(error: unknown, fallback: string) { if (typeof error === 'obje
 
 export default function App() {
   const { token } = useAuth()
-  return <Routes><Route path="/login" element={token ? <Navigate to="/" replace /> : <AuthPage />} /><Route path="/register" element={token ? <Navigate to="/" replace /> : <AuthPage register />} /><Route path="/*" element={<Protected><AppLayout /></Protected>} /></Routes>
+  return (
+    <Routes>
+      <Route path="/login" element={token ? <Navigate to="/" replace /> : <AuthPage />} />
+      <Route path="/register" element={token ? <Navigate to="/" replace /> : <AuthPage register />} />
+      <Route path="/admin" element={<AdminEntry />} />
+      <Route path="/admin/*" element={<AdminEntry />} />
+      <Route path="/*" element={<Protected><AppLayout /></Protected>} />
+    </Routes>
+  )
 }

@@ -8,6 +8,7 @@ from src.core.config import CORS_ORIGINS
 from src.core.database import Base, SessionLocal, engine
 from src.core.seed import seed_admin
 from src.features.accounts.routes import beneficiaries_router, router as accounts_router
+from src.features.admin.auth_routes import router as staff_auth_router
 from src.features.admin.routes import router as admin_router
 from src.features.auth.routes import router as auth_router
 from src.features.transactions.routes import router as transactions_router
@@ -34,6 +35,7 @@ app.add_middleware(
 
 api_prefix = "/api"
 app.include_router(auth_router, prefix=api_prefix)
+app.include_router(staff_auth_router, prefix=api_prefix)
 app.include_router(accounts_router, prefix=api_prefix)
 app.include_router(beneficiaries_router, prefix=api_prefix)
 app.include_router(transactions_router, prefix=api_prefix)

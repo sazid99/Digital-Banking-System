@@ -1,26 +1,27 @@
 import logging
 import re
-from datetime import date
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from src.core.config import (
-    ADMIN_BOOTSTRAP_DATE_OF_BIRTH,
     ADMIN_BOOTSTRAP_ENABLED,
+    ADMIN_BOOTSTRAP_EMAIL,
     ADMIN_BOOTSTRAP_FULL_NAME,
-    ADMIN_BOOTSTRAP_NID_NUMBER,
-    ADMIN_BOOTSTRAP_PHONE_NUMBER,
-    ADMIN_BOOTSTRAP_PIN,
-    ADMIN_EMAIL,
+    ADMIN_BOOTSTRAP_PASSWORD,
+    ADMIN_BOOTSTRAP_ROLE,
+    ADMIN_BOOTSTRAP_STAFF_ID,
     APP_ENV,
     SEED_ADMIN,
 )
-from src.core.security import hash_pin
-from src.models.user import KycStatus, User, UserRole
+from src.core.security import hash_password
+from src.models.staff import Staff, StaffRole
 
 logger = logging.getLogger(__name__)
+
+LOCAL_DEMO_STAFF_ID = "10000001"
+LOCAL_DEMO_PASSWORD = "LocalOnly-Admin-456"
 
 
 def seed_admin(db: Session) -> None:
@@ -33,79 +34,52 @@ def seed_admin(db: Session) -> None:
     if not SEED_ADMIN:
         logger.info("Admin seed skipped; it is disabled or the app is running in production.")
         return
-    if db.scalar(select(User.id).where(User.customer_id == "10000001")) is not None:
+    if db.scalar(select(Staff.id).where(Staff.staff_id == LOCAL_DEMO_STAFF_ID)) is not None:
         return
+
     db.add(
-        User(
-            full_name="System Administrator",
-            customer_id="10000001",
-            nid_number="10000000000000001",
-            phone_number="01700000001",
-            date_of_birth=date(1980, 1, 1),
-            hashed_pin=hash_pin("123456"),
-            kyc_status=KycStatus.VERIFIED,
-            email=ADMIN_EMAIL or None,
-            role=UserRole.ADMIN,
+        Staff(
+            staff_id=LOCAL_DEMO_STAFF_ID,
+            full_name="Local Demo Administrator",
+            hashed_password=hash_password(LOCAL_DEMO_PASSWORD),
+            role=StaffRole.OWNER,
         )
     )
     db.commit()
-    # These demo credentials are for local testing only; production seeding is disabled.
-    logger.info("Initial admin account created.")
+    # This local-only account is never created when APP_ENV is production.
+    logger.info("Local demo staff administrator created.")
 
 
 def _bootstrap_production_admin(db: Session) -> None:
-    if db.scalar(select(User.id).where(User.role == UserRole.ADMIN)) is not None:
-        logger.info("Production admin bootstrap skipped; an administrator already exists.")
+    if db.scalar(select(Staff.id).where(Staff.role.in_([StaffRole.OWNER, StaffRole.ADMIN]))) is not None:
+        logger.info("Production admin bootstrap skipped; a staff administrator already exists.")
         return
 
-    required_settings = {
-        "ADMIN_BOOTSTRAP_FULL_NAME": ADMIN_BOOTSTRAP_FULL_NAME,
-        "ADMIN_BOOTSTRAP_NID_NUMBER": ADMIN_BOOTSTRAP_NID_NUMBER,
-        "ADMIN_BOOTSTRAP_PHONE_NUMBER": ADMIN_BOOTSTRAP_PHONE_NUMBER,
-        "ADMIN_BOOTSTRAP_DATE_OF_BIRTH": ADMIN_BOOTSTRAP_DATE_OF_BIRTH,
-        "ADMIN_BOOTSTRAP_PIN": ADMIN_BOOTSTRAP_PIN,
-    }
-    missing_settings = [name for name, value in required_settings.items() if not value]
-    if missing_settings:
-        raise RuntimeError(
-            "Admin bootstrap is enabled but required settings are missing: "
-            + ", ".join(missing_settings)
-        )
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{2,31}", ADMIN_BOOTSTRAP_STAFF_ID):
+        raise RuntimeError("ADMIN_BOOTSTRAP_STAFF_ID must be 3 to 32 letters, digits, or dashes.")
     if not 2 <= len(ADMIN_BOOTSTRAP_FULL_NAME) <= 120:
         raise RuntimeError("ADMIN_BOOTSTRAP_FULL_NAME must be between 2 and 120 characters.")
-    if not re.fullmatch(r"(?:\d{10}|\d{17})", ADMIN_BOOTSTRAP_NID_NUMBER):
-        raise RuntimeError("ADMIN_BOOTSTRAP_NID_NUMBER must contain 10 or 17 digits.")
-    if not re.fullmatch(r"01[3-9]\d{8}", ADMIN_BOOTSTRAP_PHONE_NUMBER):
-        raise RuntimeError("ADMIN_BOOTSTRAP_PHONE_NUMBER must be a valid 11-digit mobile number.")
-    if not re.fullmatch(r"\d{6}", ADMIN_BOOTSTRAP_PIN):
-        raise RuntimeError("ADMIN_BOOTSTRAP_PIN must contain exactly 6 digits.")
+    if not 12 <= len(ADMIN_BOOTSTRAP_PASSWORD) <= 72:
+        raise RuntimeError("ADMIN_BOOTSTRAP_PASSWORD must be between 12 and 72 characters.")
+    if len(ADMIN_BOOTSTRAP_PASSWORD.encode("utf-8")) > 72:
+        raise RuntimeError("ADMIN_BOOTSTRAP_PASSWORD must be at most 72 UTF-8 bytes.")
     try:
-        date_of_birth = date.fromisoformat(ADMIN_BOOTSTRAP_DATE_OF_BIRTH)
+        role = StaffRole(ADMIN_BOOTSTRAP_ROLE)
     except ValueError as error:
-        raise RuntimeError("ADMIN_BOOTSTRAP_DATE_OF_BIRTH must use YYYY-MM-DD format.") from error
-    if date_of_birth >= date.today():
-        raise RuntimeError("ADMIN_BOOTSTRAP_DATE_OF_BIRTH must be in the past.")
+        raise RuntimeError("ADMIN_BOOTSTRAP_ROLE must be 'owner' or 'admin'.") from error
 
-    if db.scalar(select(User.id).where(User.customer_id == "10000001")) is not None:
-        raise RuntimeError("Reserved admin Customer ID 10000001 is already in use.")
-    if db.scalar(select(User.id).where(User.nid_number == ADMIN_BOOTSTRAP_NID_NUMBER)) is not None:
-        raise RuntimeError("Admin NID is already registered to another account.")
     if db.scalar(
-        select(User.id).where(User.phone_number == ADMIN_BOOTSTRAP_PHONE_NUMBER)
+        select(Staff.id).where(Staff.staff_id == ADMIN_BOOTSTRAP_STAFF_ID)
     ) is not None:
-        raise RuntimeError("Admin phone number is already registered to another account.")
+        raise RuntimeError("ADMIN_BOOTSTRAP_STAFF_ID is already in use.")
 
     db.add(
-        User(
+        Staff(
+            staff_id=ADMIN_BOOTSTRAP_STAFF_ID,
             full_name=ADMIN_BOOTSTRAP_FULL_NAME,
-            customer_id="10000001",
-            nid_number=ADMIN_BOOTSTRAP_NID_NUMBER,
-            phone_number=ADMIN_BOOTSTRAP_PHONE_NUMBER,
-            date_of_birth=date_of_birth,
-            hashed_pin=hash_pin(ADMIN_BOOTSTRAP_PIN),
-            kyc_status=KycStatus.VERIFIED,
-            email=ADMIN_EMAIL or None,
-            role=UserRole.ADMIN,
+            email=ADMIN_BOOTSTRAP_EMAIL or None,
+            hashed_password=hash_password(ADMIN_BOOTSTRAP_PASSWORD),
+            role=role,
         )
     )
     try:
@@ -113,9 +87,10 @@ def _bootstrap_production_admin(db: Session) -> None:
     except IntegrityError as error:
         db.rollback()
         raise RuntimeError(
-            "Could not bootstrap admin; verify that its identity values are unique."
+            "Could not bootstrap staff administrator; verify the staff ID is unique."
         ) from error
     logger.info(
-        "Production admin account created with Customer ID 10000001. "
-        "Disable admin bootstrap and remove its environment variables."
+        "Production staff administrator created with staff ID %s. "
+        "Disable admin bootstrap and remove its environment variables.",
+        ADMIN_BOOTSTRAP_STAFF_ID,
     )

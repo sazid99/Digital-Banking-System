@@ -13,21 +13,21 @@ uv run uvicorn src.main:app --reload
 ```
 
 `.env` is ignored by git. The example config is for a local SQLite demo and
-explicitly enables the demo admin seed. The demo admin signs in with Customer
-ID `10000001` and PIN `123456`; the simulated OTP is `482910`. Seeding is
-forcibly skipped when `APP_ENV=production`. The simulated OTP is disabled in
-production because an SMS verification provider is not configured. Configure
-real OTP delivery and set `SEED_ADMIN=false` before production deployment.
+explicitly enables a local-only staff account (`10000001` /
+`LocalOnly-Admin-456`). Production never creates that account. The simulated
+OTP is `482910` locally and is disabled in production because an SMS
+verification provider is not configured.
 
 For a first production admin, set `ADMIN_BOOTSTRAP_ENABLED=true` and provide
-`ADMIN_BOOTSTRAP_FULL_NAME`, `ADMIN_BOOTSTRAP_NID_NUMBER`,
-`ADMIN_BOOTSTRAP_PHONE_NUMBER`, `ADMIN_BOOTSTRAP_DATE_OF_BIRTH` (`YYYY-MM-DD`),
-and a private six-digit `ADMIN_BOOTSTRAP_PIN` in the hosting provider's
-environment settings. On startup, the app creates verified admin Customer ID
-`10000001` only if no admin exists. After the first successful bootstrap,
-disable the flag and remove the bootstrap variables. `/admin` still requires an
-admin login; regular users are shown an access-denied screen instead of the
-user dashboard.
+`ADMIN_BOOTSTRAP_PASSWORD` in the hosting provider's environment settings.
+The default staff ID is `10000001`; optionally set `ADMIN_BOOTSTRAP_STAFF_ID`,
+`ADMIN_BOOTSTRAP_FULL_NAME`, `ADMIN_BOOTSTRAP_EMAIL`, and
+`ADMIN_BOOTSTRAP_ROLE` (`owner` or `admin`).
+The password must be at least 12 characters. On startup, the app creates a
+separate staff administrator only if one does not already exist. After the
+first successful bootstrap, disable the flag and remove the bootstrap
+variables. `/admin` requires a staff login; customer accounts cannot access
+the admin APIs.
 
 Run the isolated SQLite API tests with:
 
@@ -48,6 +48,7 @@ Interactive docs: `/docs`.
 - `GET /api/admin/transactions/pending`
 - `PATCH /api/admin/transactions/{id}/approve`
 - `PATCH /api/admin/accounts/{id}/status`
+- `POST /api/admin/auth/login` (Staff ID and password; issues a staff-only token)
 
 Registration validates a Bangladesh mobile number, a 10- or 17-digit NID, date
 of birth, simulated OTP, and six-digit PIN. It generates an eight-digit

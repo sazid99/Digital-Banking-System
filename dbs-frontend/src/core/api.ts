@@ -12,10 +12,22 @@ export interface BankUser {
   kyc_status: string
   account?: Account | null
 }
+export interface StaffUser {
+  id: number
+  staff_id: string
+  full_name: string
+  email: string | null
+  role: 'owner' | 'admin'
+  is_active: boolean
+}
+export type AuthPrincipal = BankUser | StaffUser
+export const isStaffUser = (user: AuthPrincipal | null): user is StaffUser =>
+  user !== null && 'staff_id' in user
 export interface Account { id: number; user_id: number; account_number: string; account_type: string; balance: number | string; status: string }
 export interface BankTransaction { id: number; sender_account_id?: number | null; receiver_account_id?: number | null; transaction_type: string; status: string; description?: string | null; amount: number | string; created_at: string; account_number?: string }
 export interface Beneficiary { id: number; beneficiary_account_number: string; nickname: string }
 export interface AuthResponse { access_token: string; token_type: string; user: BankUser }
+export interface StaffAuthResponse { access_token: string; token_type: string; staff: StaffUser }
 export interface RegistrationResponse { user: BankUser; account: Account }
 
 export const http = axios.create({ baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api' })

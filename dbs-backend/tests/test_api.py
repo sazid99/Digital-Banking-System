@@ -7,16 +7,15 @@ os.environ["SECRET_KEY"] = "test-signing-key-with-at-least-thirty-two-bytes"
 os.environ["APP_ENV"] = "development"
 os.environ["SEED_ADMIN"] = "true"
 os.environ["ADMIN_BOOTSTRAP_ENABLED"] = "false"
-os.environ["ADMIN_EMAIL"] = "admin@example.com"
 
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from src.core.database import Base, SessionLocal, engine
-from src.core.security import verify_pin
+from src.core.security import verify_password
 from src.core.seed import seed_admin
 from src.main import app
-from src.models.user import User, UserRole
+from src.models.staff import Staff, StaffRole
 
 
 class BankingApiTest(unittest.TestCase):
@@ -26,10 +25,18 @@ class BankingApiTest(unittest.TestCase):
     def test_auth_accounts_transactions_beneficiaries_and_admin(self) -> None:
         with TestClient(app) as client:
             admin_login = client.post(
-                "/api/auth/login",
-                json={"identifier": "10000001", "pin": "123456"},
+                "/api/admin/auth/login",
+                json={"staff_id": "10000001", "password": "LocalOnly-Admin-456"},
             )
             self.assertEqual(admin_login.status_code, 200)
+            self.assertEqual(admin_login.json()["staff"]["staff_id"], "10000001")
+            self.assertEqual(admin_login.json()["staff"]["role"], "owner")
+            self.assertNotIn("user", admin_login.json())
+            invalid_staff_login = client.post(
+                "/api/admin/auth/login",
+                json={"staff_id": "10000001", "password": "Wrong-Staff-Password"},
+            )
+            self.assertEqual(invalid_staff_login.status_code, 401)
             admin_headers = {
                 "Authorization": f"Bearer {admin_login.json()['access_token']}"
             }
@@ -49,6 +56,9 @@ class BankingApiTest(unittest.TestCase):
             self.assertEqual(invalid_otp.status_code, 400)
             customer = self._register_and_login(client, "customer")
             receiver = self._register_and_login(client, "receiver")
+            self.assertEqual(
+                client.get("/api/accounts/me", headers=admin_headers).status_code, 401
+            )
             # Customers can sign in with either generated Customer ID or phone number.
             self.assertRegex(customer["user"]["customer_id"], r"^\d{8}$")
             self.assertEqual(customer["user"]["kyc_status"], "pending")
@@ -216,7 +226,7 @@ class BankingApiTest(unittest.TestCase):
             self.assertTrue(users.json()[0]["account"]["account_number"])
             self.assertEqual(
                 client.get("/api/admin/users", headers=customer["headers"]).status_code,
-                403,
+                401,
             )
             status_update = client.patch(
                 f"/api/admin/accounts/{receiver_account['id']}/status",
@@ -236,7 +246,7 @@ class BankingApiTest(unittest.TestCase):
         ):
             seed_admin(db)
             self.assertIsNone(
-                db.scalar(select(User.id).where(User.customer_id == "10000001"))
+                db.scalar(select(Staff.id).where(Staff.staff_id == "10000001"))
             )
 
     def test_production_admin_bootstrap_creates_one_verified_admin(self) -> None:
@@ -245,23 +255,20 @@ class BankingApiTest(unittest.TestCase):
             patch("src.core.seed.APP_ENV", "production"),
             patch("src.core.seed.ADMIN_BOOTSTRAP_ENABLED", True),
             patch("src.core.seed.ADMIN_BOOTSTRAP_FULL_NAME", "Webebank Administrator"),
-            patch("src.core.seed.ADMIN_BOOTSTRAP_NID_NUMBER", "12345678901234567"),
-            patch("src.core.seed.ADMIN_BOOTSTRAP_PHONE_NUMBER", "01712345678"),
-            patch("src.core.seed.ADMIN_BOOTSTRAP_DATE_OF_BIRTH", "1980-01-02"),
-            patch("src.core.seed.ADMIN_BOOTSTRAP_PIN", "987654"),
+            patch("src.core.seed.ADMIN_BOOTSTRAP_STAFF_ID", "10000001"),
+            patch("src.core.seed.ADMIN_BOOTSTRAP_ROLE", "owner"),
+            patch("src.core.seed.ADMIN_BOOTSTRAP_PASSWORD", "Secure-Staff-Password-987"),
             SessionLocal() as db,
         ):
             seed_admin(db)
-            admin = db.scalar(select(User).where(User.customer_id == "10000001"))
+            admin = db.scalar(select(Staff).where(Staff.staff_id == "10000001"))
             self.assertIsNotNone(admin)
-            self.assertEqual(admin.role, UserRole.ADMIN)
-            self.assertTrue(verify_pin("987654", admin.hashed_pin))
+            self.assertEqual(admin.role, StaffRole.OWNER)
+            self.assertTrue(verify_password("Secure-Staff-Password-987", admin.hashed_password))
 
             seed_admin(db)
-            admin_count = len(
-                db.scalars(select(User).where(User.role == UserRole.ADMIN)).all()
-            )
-            self.assertEqual(admin_count, 1)
+            staff_count = len(db.scalars(select(Staff)).all())
+            self.assertEqual(staff_count, 1)
 
     @staticmethod
     def _register_and_login(client: TestClient, local_part: str) -> dict[str, object]:
