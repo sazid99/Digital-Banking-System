@@ -6,15 +6,17 @@ os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["SECRET_KEY"] = "test-signing-key-with-at-least-thirty-two-bytes"
 os.environ["APP_ENV"] = "development"
 os.environ["SEED_ADMIN"] = "true"
-os.environ["ADMIN_EMAIL"] = "admin@northstar.com"
+os.environ["ADMIN_BOOTSTRAP_ENABLED"] = "false"
+os.environ["ADMIN_EMAIL"] = "admin@example.com"
 
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from src.core.database import Base, SessionLocal, engine
+from src.core.security import verify_pin
 from src.core.seed import seed_admin
 from src.main import app
-from src.models.user import User
+from src.models.user import User, UserRole
 
 
 class BankingApiTest(unittest.TestCase):
@@ -229,12 +231,37 @@ class BankingApiTest(unittest.TestCase):
         with (
             patch("src.core.seed.APP_ENV", "production"),
             patch("src.core.seed.SEED_ADMIN", True),
+            patch("src.core.seed.ADMIN_BOOTSTRAP_ENABLED", False),
             SessionLocal() as db,
         ):
             seed_admin(db)
             self.assertIsNone(
                 db.scalar(select(User.id).where(User.customer_id == "10000001"))
             )
+
+    def test_production_admin_bootstrap_creates_one_verified_admin(self) -> None:
+        Base.metadata.create_all(bind=engine)
+        with (
+            patch("src.core.seed.APP_ENV", "production"),
+            patch("src.core.seed.ADMIN_BOOTSTRAP_ENABLED", True),
+            patch("src.core.seed.ADMIN_BOOTSTRAP_FULL_NAME", "Webebank Administrator"),
+            patch("src.core.seed.ADMIN_BOOTSTRAP_NID_NUMBER", "12345678901234567"),
+            patch("src.core.seed.ADMIN_BOOTSTRAP_PHONE_NUMBER", "01712345678"),
+            patch("src.core.seed.ADMIN_BOOTSTRAP_DATE_OF_BIRTH", "1980-01-02"),
+            patch("src.core.seed.ADMIN_BOOTSTRAP_PIN", "987654"),
+            SessionLocal() as db,
+        ):
+            seed_admin(db)
+            admin = db.scalar(select(User).where(User.customer_id == "10000001"))
+            self.assertIsNotNone(admin)
+            self.assertEqual(admin.role, UserRole.ADMIN)
+            self.assertTrue(verify_pin("987654", admin.hashed_pin))
+
+            seed_admin(db)
+            admin_count = len(
+                db.scalars(select(User).where(User.role == UserRole.ADMIN)).all()
+            )
+            self.assertEqual(admin_count, 1)
 
     @staticmethod
     def _register_and_login(client: TestClient, local_part: str) -> dict[str, object]:

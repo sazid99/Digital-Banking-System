@@ -24,8 +24,29 @@ const dateLabel = (value: string) => new Date(value).toLocaleDateString('en-US',
 function Protected({ children, admin = false }: { children: React.ReactNode; admin?: boolean }) {
   const { token, user } = useAuth()
   if (!token) return <Navigate to="/login" replace />
-  if (admin && user?.role !== 'admin') return <Navigate to="/" replace />
+  if (admin && user?.role !== 'admin') return <AdminAccessDenied />
   return <>{children}</>
+}
+
+function AdminAccessDenied() {
+  const { signOut } = useAuth()
+  const navigate = useNavigate()
+  return (
+    <section className="panel form-panel">
+      <span className="eyebrow">ADMIN ACCESS</span>
+      <h2>Administrator access required</h2>
+      <p className="muted">This account does not have permission to open the admin panel.</p>
+      <button
+        className="button button-outline"
+        onClick={() => {
+          signOut()
+          navigate('/login', { replace: true })
+        }}
+      >
+        Sign out and switch account
+      </button>
+    </section>
+  )
 }
 
 // Keep this test code visible only in local Vite development, never in production UI.
@@ -105,7 +126,7 @@ function LoginForm() {
       <button className="button button-primary auth-submit" disabled={busy}>
         {busy ? 'Signing in…' : 'Secure sign in'}<ArrowUpRight size={17} />
       </button>
-      <p className="demo-hint"><BadgeCheck size={16} /> Demo admin: Customer ID 10000001 · PIN 123456</p>
+      {import.meta.env.DEV && <p className="demo-hint"><BadgeCheck size={16} /> Demo admin: Customer ID 10000001 · PIN 123456</p>}
       <p className="auth-switch">New to Webebank? <Link to="/register">Open a digital account</Link></p>
     </form>
   )
