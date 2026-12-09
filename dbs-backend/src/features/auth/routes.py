@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from src.core.account_numbers import new_account_number, new_customer_id
-from src.core.config import APP_ENV, DEMO_OTP
+from src.core.config import APP_ENV, DEMO_MODE, DEMO_OTP
 from src.core.database import get_db
 from src.core.dependencies import get_current_user
 from src.core.security import create_access_token, hash_pin, verify_pin
@@ -28,8 +28,8 @@ router = APIRouter(prefix="/auth", tags=["authentication"])
 
 @router.post("/register", response_model=RegistrationRead, status_code=status.HTTP_201_CREATED)
 def register(payload: RegisterInput, db: Session = Depends(get_db)) -> RegistrationRead:
-    # A real deployment must replace this development-only OTP check with its SMS gateway.
-    if APP_ENV in {"prod", "production"}:
+    # Production registration is closed unless the host explicitly enables the public demo.
+    if APP_ENV in {"prod", "production"} and not DEMO_MODE:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Phone verification is not configured for production.",

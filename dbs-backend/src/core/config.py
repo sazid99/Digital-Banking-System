@@ -15,6 +15,7 @@ SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_urlsafe(48)
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
 DEMO_OTP = os.getenv("DEMO_OTP", "482910")
 APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
+DEMO_MODE = os.getenv("DEMO_MODE", "false").strip().lower() in {"1", "true", "yes"}
 SEED_ADMIN = os.getenv("SEED_ADMIN", "false").strip().lower() in {"1", "true", "yes"}
 ADMIN_BOOTSTRAP_ENABLED = (
     os.getenv("ADMIN_BOOTSTRAP_ENABLED", "false").strip().lower() in {"1", "true", "yes"}

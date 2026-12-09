@@ -261,6 +261,72 @@ class BankingApiTest(unittest.TestCase):
                 db.scalar(select(Staff.id).where(Staff.staff_id == "10000001"))
             )
 
+    def test_production_demo_mode_gates_registration_and_transfers(self) -> None:
+        with TestClient(app) as client:
+            registration_data = {
+                "full_name": "Demo Customer",
+                "nid_number": "1234567890",
+                "date_of_birth": "1990-01-02",
+                "phone_number": "01712345678",
+                "account_type": "savings",
+                "otp": "482910",
+                "pin": "654321",
+            }
+            with (
+                patch("src.features.auth.routes.APP_ENV", "production"),
+                patch("src.features.auth.routes.DEMO_MODE", False),
+            ):
+                blocked_registration = client.post(
+                    "/api/auth/register", json=registration_data
+                )
+            self.assertEqual(blocked_registration.status_code, 503)
+
+            with (
+                patch("src.features.auth.routes.APP_ENV", "production"),
+                patch("src.features.auth.routes.DEMO_MODE", True),
+            ):
+                customer = self._register_and_login(client, "customer")
+                receiver_registration = client.post(
+                    "/api/auth/register",
+                    json={
+                        **registration_data,
+                        "full_name": "Demo Receiver",
+                        "nid_number": "12345678901234567",
+                        "phone_number": "01812345678",
+                        "account_type": "current",
+                    },
+                )
+            self.assertEqual(receiver_registration.status_code, 201)
+            receiver_number = receiver_registration.json()["account"]["account_number"]
+
+            transfer_data = {
+                "receiver_account_number": receiver_number,
+                "amount": "10.00",
+                "description": "production demo transfer",
+                "otp": "482910",
+            }
+            with (
+                patch("src.features.transactions.routes.APP_ENV", "production"),
+                patch("src.features.transactions.routes.DEMO_MODE", False),
+            ):
+                blocked_transfer = client.post(
+                    "/api/transactions/transfer",
+                    headers=customer["headers"],
+                    json=transfer_data,
+                )
+            self.assertEqual(blocked_transfer.status_code, 503)
+
+            with (
+                patch("src.features.transactions.routes.APP_ENV", "production"),
+                patch("src.features.transactions.routes.DEMO_MODE", True),
+            ):
+                transfer = client.post(
+                    "/api/transactions/transfer",
+                    headers=customer["headers"],
+                    json=transfer_data,
+                )
+            self.assertEqual(transfer.status_code, 201)
+
     def test_netlify_origin_is_allowed_for_login_preflight(self) -> None:
         with TestClient(app) as client:
             response = client.options(

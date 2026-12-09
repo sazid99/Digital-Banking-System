@@ -15,8 +15,16 @@ uv run uvicorn src.main:app --reload
 `.env` is ignored by git. The example config is for a local SQLite demo and
 explicitly enables a local-only staff account (`10000001` /
 `LocalOnly-Admin-456`). Production never creates that account. The simulated
-OTP is `482910` locally and is disabled in production because an SMS
-verification provider is not configured.
+OTP is `482910` locally; production registration and transfers stay disabled
+unless an SMS verification provider is configured.
+
+For a public coursework demo without an SMS provider, keep `APP_ENV=production`
+and explicitly set `DEMO_MODE=true` on the backend plus `VITE_DEMO_MODE=true`
+for the frontend build. Anyone can then register using the displayed shared
+demo OTP and make simulated internal transfers; no SMS is sent and no external
+funds move. The UI warns visitors to use fictional identity details. Never use
+this mode for real customers or real money. Keep `DEMO_MODE` false to block
+public registration and transfers.
 
 The default CORS allowlist includes the local Vite app and
 `https://webebank.netlify.app`. Override `CORS_ORIGINS` with a comma-separated

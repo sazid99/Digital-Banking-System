@@ -166,6 +166,7 @@ input:focus, textarea:focus { border-color: #76a98b !important; box-shadow: 0 0 
 .password-field input { padding-right: 42px; }
 .password-field .icon-btn { bottom: 2px; height: 38px; position: absolute; right: 4px; }
 .auth-submit { margin-top: 8px; width: 100%; }
+.demo-mode-banner { background: #fff8e9; border: 1px solid #f1dfb8; border-radius: 6px; color: #765d2d; font-size: 10px; line-height: 1.5; margin-bottom: 16px; padding: 10px 12px; }
 .demo-hint { align-items: center; background: #f1f6f2; border-radius: 6px; color: #66776c; display: flex; font-size: 9px; gap: 7px; margin: 17px 0 0; padding: 10px; }
 .demo-hint svg { color: #4f986d; }
 .auth-switch { color: #89948d; font-size: 10px; margin-top: 23px; text-align: center; }

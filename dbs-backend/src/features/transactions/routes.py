@@ -5,7 +5,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from src.core.database import get_db
-from src.core.config import APP_ENV, DEMO_OTP
+from src.core.config import APP_ENV, DEMO_MODE, DEMO_OTP
 from src.core.dependencies import get_current_user
 from src.core.money import MAX_ACCOUNT_BALANCE
 from src.features.transactions.schemas import (
@@ -59,8 +59,8 @@ def transfer(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ) -> TransactionRead:
-    # This fixed code is only for local demos; production requires a real OTP provider.
-    if APP_ENV in {"prod", "production"}:
+    # Production transfers require a real OTP provider unless the public demo is enabled.
+    if APP_ENV in {"prod", "production"} and not DEMO_MODE:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Transaction verification is not configured for production.",

@@ -50,8 +50,8 @@ function AdminAccessDenied() {
   )
 }
 
-// Keep this test code visible only in local Vite development, never in production UI.
 const DEMO_OTP = '482910'
+const DEMO_MODE = import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === 'true'
 
 function AuthPage({ register = false }: { register?: boolean }) {
   return (
@@ -59,15 +59,16 @@ function AuthPage({ register = false }: { register?: boolean }) {
       <section className="auth-intro">
         <Link className="brand brand-light" to="/"><span className="brand-mark"><Wallet size={19} /></span> Webebank</Link>
         <div className="auth-message">
-          <span className="eyebrow">BANKING, MADE HUMAN</span>
-          <h1>Your money.<br /><em>Moving forward.</em></h1>
-          <p>Everyday banking that gives you the clarity and confidence to go after what matters.</p>
-          <div className="auth-proof"><div className="proof-avatars"><i>J</i><i>A</i><i>M</i><i>+</i></div><span>Trusted by 20,000+ members</span></div>
+          <span className="eyebrow">{DEMO_MODE ? 'COURSE PROJECT DEMO' : 'BANKING, MADE HUMAN'}</span>
+          <h1>{DEMO_MODE ? <>Practice banking.<br /><em>Without real money.</em></> : <>Your money.<br /><em>Moving forward.</em></>}</h1>
+          <p>{DEMO_MODE ? 'Explore simulated accounts and transfers. No real banking services or funds are connected.' : 'Everyday banking that gives you the clarity and confidence to go after what matters.'}</p>
+          <div className="auth-proof">{!DEMO_MODE && <div className="proof-avatars"><i>J</i><i>A</i><i>M</i><i>+</i></div>}<span>{DEMO_MODE ? 'Demo only · no real money' : 'Trusted by 20,000+ members'}</span></div>
         </div>
-        <div className="auth-foot"><ShieldCheck size={16} /> Protected by bank-level encryption</div>
+        <div className="auth-foot"><ShieldCheck size={16} /> {DEMO_MODE ? 'Use fictional identity details only' : 'Protected by bank-level encryption'}</div>
       </section>
       <section className="auth-form-wrap">
         <div className="auth-mobile-brand"><Link className="brand" to="/"><span className="brand-mark"><Wallet size={19} /></span> Webebank</Link></div>
+        {DEMO_MODE && <div className="demo-mode-banner" role="note">Course demo only. Use fictional identity details; no real funds or identity checks.</div>}
         {register ? <RegistrationFlow /> : <LoginForm />}
         <div className="auth-legal">© 2025 Webebank · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></div>
       </section>
@@ -244,7 +245,7 @@ function RegistrationFlow() {
             {copied === 'account' ? <Check size={16} /> : <Copy size={16} />} {copied === 'account' ? 'Copied' : 'Copy number'}
           </button>
         </div>
-        <p className="kyc-note"><ShieldCheck size={15} /> e-KYC status: {capitalize(openedAccount.user.kyc_status)}. Your welcome balance is {money(openedAccount.account.balance)}.</p>
+        <p className="kyc-note"><ShieldCheck size={15} /> {DEMO_MODE ? `Demo only — no identity verification was performed. Simulated welcome balance: ${money(openedAccount.account.balance)}.` : `e-KYC status: ${capitalize(openedAccount.user.kyc_status)}. Your welcome balance is ${money(openedAccount.account.balance)}.`}</p>
         <Link className="button button-primary auth-submit" to="/login">Continue to sign in <ArrowUpRight size={17} /></Link>
       </section>
     )
@@ -275,7 +276,7 @@ function RegistrationFlow() {
       </form>}
       {step === 2 && <form onSubmit={verifyOtp}>
         <div className="step-explainer">        <span className="step-icon"><Smartphone size={18} /></span><div><b>Verify your mobile</b><small>Enter the one-time code to confirm your number.</small></div></div>
-        {import.meta.env.DEV && <div className="otp-demo-banner"><BadgeCheck size={16} /> Demo OTP: <strong>{DEMO_OTP}</strong></div>}
+        {DEMO_MODE && <div className="otp-demo-banner"><BadgeCheck size={16} /> Demo OTP: <strong>{DEMO_OTP}</strong> · No SMS is sent</div>}
         <label className="pin-label">6-digit verification code</label>
         <PinInput label="Mobile verification OTP" value={otp} onChange={setOtp} autoFocus />
         {error && <div className="form-error" role="alert">{error}</div>}
@@ -328,7 +329,7 @@ function AppLayout() {
       </aside>
       <div className="main-column">
         <header className="topbar"><button className="menu-toggle icon-btn" onClick={() => setMobileNav(!mobileNav)} aria-label="Toggle menu">{mobileNav ? <X size={20} /> : <Menu size={20} />}</button><div className="breadcrumb">Workspace <span>/</span> <b>{pageName}</b></div><div className="topbar-actions"><span className="secure-label"><ShieldCheck size={15} /> Secure session</span><button className="icon-btn notification-btn" aria-label="Notifications"><Bell size={18} /><i /></button><span className="avatar avatar-small">{initials(user?.full_name)}</span></div></header>
-        <main className="page-content">{staffUser ? <Protected admin><AdminPage /></Protected> : <Routes>
+        <main className="page-content">{DEMO_MODE && <div className="demo-mode-banner" role="note">Course demo only. Balances and transfers are simulated; use fictional identity details.</div>}{staffUser ? <Protected admin><AdminPage /></Protected> : <Routes>
           <Route path="/" element={staffUser ? <Navigate to="/admin" replace /> : <Dashboard />} />
           <Route path="/transfer" element={<TransferPage />} />
           <Route path="/requests" element={<RequestPage />} />
@@ -336,7 +337,7 @@ function AppLayout() {
           <Route path="/calculator" element={<CalculatorPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>}</main>
-        <footer className="app-footer"><span>© 2025 Webebank</span><span><ShieldCheck size={14} /> Your deposits are protected</span><a href="#support">Support</a></footer>
+        <footer className="app-footer"><span>© 2025 Webebank</span><span><ShieldCheck size={14} /> {DEMO_MODE ? 'Simulated balances only' : 'Your deposits are protected'}</span><a href="#support">Support</a></footer>
       </div>
     </div>
   )
@@ -486,7 +487,7 @@ function TransactionOtpModal({ otp, onChange, error, busy, onCancel, onConfirm }
         <span className="eyebrow">TRANSACTION SECURITY</span>
         <h2 id="transaction-otp-title">Verify this transfer</h2>
         <p>Enter the one-time code to authorize this payment.</p>
-        {import.meta.env.DEV && <div className="otp-demo-banner"><BadgeCheck size={16} /> Demo OTP: <strong>{DEMO_OTP}</strong></div>}
+        {DEMO_MODE && <div className="otp-demo-banner"><BadgeCheck size={16} /> Demo OTP: <strong>{DEMO_OTP}</strong> · No SMS is sent</div>}
         <PinInput label="Transaction verification OTP" value={otp} onChange={onChange} autoFocus disabled={busy} />
         {error && <div className="form-error" role="alert">{error}</div>}
         <div className="modal-actions"><button type="button" className="button button-outline" onClick={onCancel} disabled={busy}>Cancel</button><button type="button" className="button button-primary" onClick={onConfirm} disabled={busy || otp.length !== 6}>{busy ? 'Authorizing…' : 'Authorize transfer'} <ArrowUpRight size={16} /></button></div>
