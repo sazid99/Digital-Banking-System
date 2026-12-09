@@ -59,16 +59,16 @@ function AuthPage({ register = false }: { register?: boolean }) {
       <section className="auth-intro">
         <Link className="brand brand-light" to="/"><span className="brand-mark"><Wallet size={19} /></span> Webebank</Link>
         <div className="auth-message">
-          <span className="eyebrow">{DEMO_MODE ? 'COURSE PROJECT DEMO' : 'BANKING, MADE HUMAN'}</span>
-          <h1>{DEMO_MODE ? <>Practice banking.<br /><em>Without real money.</em></> : <>Your money.<br /><em>Moving forward.</em></>}</h1>
-          <p>{DEMO_MODE ? 'Explore simulated accounts and transfers. No real banking services or funds are connected.' : 'Everyday banking that gives you the clarity and confidence to go after what matters.'}</p>
-          <div className="auth-proof">{!DEMO_MODE && <div className="proof-avatars"><i>J</i><i>A</i><i>M</i><i>+</i></div>}<span>{DEMO_MODE ? 'Demo only · no real money' : 'Trusted by 20,000+ members'}</span></div>
+          <span className="eyebrow">BANKING, MADE HUMAN</span>
+          <h1>Your money.<br /><em>Moving forward.</em></h1>
+          <p>Everyday account tools to help you keep track of what matters.</p>
+          <div className="auth-proof"><span>Accounts, transfers, and insights in one place.</span></div>
         </div>
-        <div className="auth-foot"><ShieldCheck size={16} /> {DEMO_MODE ? 'Use fictional identity details only' : 'Protected by bank-level encryption'}</div>
+        <div className="auth-foot"><ShieldCheck size={16} /> Account access protected with PIN security</div>
       </section>
       <section className="auth-form-wrap">
         <div className="auth-mobile-brand"><Link className="brand" to="/"><span className="brand-mark"><Wallet size={19} /></span> Webebank</Link></div>
-        {DEMO_MODE && <div className="demo-mode-banner" role="note">Course demo only. Use fictional identity details; no real funds or identity checks.</div>}
+        {DEMO_MODE && <div className="demo-mode-banner" role="note">Sandbox environment · Balances and transfers are simulated; no real funds move. Use sample information only.</div>}
         {register ? <RegistrationFlow /> : <LoginForm />}
         <div className="auth-legal">© 2025 Webebank · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></div>
       </section>
@@ -173,9 +173,7 @@ function RegistrationFlow() {
       email: z.union([z.string().email(), z.literal('')]),
     }).safeParse(form)
     if (!result.success) {
-      setError(DEMO_MODE
-        ? 'Check your fictional name and demo identity details.'
-        : 'Check your name, NID, date of birth, mobile number, and optional email.')
+    setError('Check your name, identity number, date of birth, mobile number, and optional email.')
       return
     }
     setForm({ ...form, full_name: result.data.full_name })
@@ -186,7 +184,7 @@ function RegistrationFlow() {
     event.preventDefault()
     setError('')
     if (!/^\d{6}$/.test(otp) || otp !== DEMO_OTP) {
-      setError('That OTP is not correct. Use the demo code shown above.')
+      setError('That verification code is incorrect. Check the code shown above.')
       return
     }
     setStep(3)
@@ -247,7 +245,7 @@ function RegistrationFlow() {
             {copied === 'account' ? <Check size={16} /> : <Copy size={16} />} {copied === 'account' ? 'Copied' : 'Copy number'}
           </button>
         </div>
-        <p className="kyc-note"><ShieldCheck size={15} /> {DEMO_MODE ? `Demo only — no identity verification was performed. Simulated welcome balance: ${money(openedAccount.account.balance)}.` : `e-KYC status: ${capitalize(openedAccount.user.kyc_status)}. Your welcome balance is ${money(openedAccount.account.balance)}.`}</p>
+        <p className="kyc-note"><ShieldCheck size={15} /> {DEMO_MODE ? `Identity details are not verified. Starting balance is simulated: ${money(openedAccount.account.balance)}.` : `e-KYC status: ${capitalize(openedAccount.user.kyc_status)}. Your welcome balance is ${money(openedAccount.account.balance)}.`}</p>
         <Link className="button button-primary auth-submit" to="/login">Continue to sign in <ArrowUpRight size={17} /></Link>
       </section>
     )
@@ -265,11 +263,11 @@ function RegistrationFlow() {
         })}
       </div>
       {step === 1 && <form onSubmit={validateIdentity}>
-        <label>{DEMO_MODE ? 'Fictional demo name' : 'Full legal name'}<input autoComplete={DEMO_MODE ? 'off' : 'name'} placeholder={DEMO_MODE ? 'Course Demo User' : 'As shown on your NID'} value={form.full_name} onChange={(event) => setForm({ ...form, full_name: event.target.value })} /></label>
-        <label>{DEMO_MODE ? 'Fictional demo ID number' : 'National ID number'}<input inputMode="numeric" maxLength={17} autoComplete={DEMO_MODE ? 'off' : undefined} placeholder={DEMO_MODE ? 'Any 10 or 17 digit test number' : '10 or 17 digit NID'} value={form.nid_number} onChange={(event) => setForm({ ...form, nid_number: event.target.value.replace(/\D/g, '').slice(0, 17) })} /></label>
+        <label>Full name<input autoComplete={DEMO_MODE ? 'off' : 'name'} placeholder={DEMO_MODE ? 'Enter account holder name' : 'As shown on your NID'} value={form.full_name} onChange={(event) => setForm({ ...form, full_name: event.target.value })} /></label>
+        <label>National ID number<input inputMode="numeric" maxLength={17} autoComplete={DEMO_MODE ? 'off' : undefined} placeholder={DEMO_MODE ? '10 or 17 digit number' : '10 or 17 digit NID'} value={form.nid_number} onChange={(event) => setForm({ ...form, nid_number: event.target.value.replace(/\D/g, '').slice(0, 17) })} /></label>
         <div className="field-pair">
-          <label>{DEMO_MODE ? 'Fictional date of birth' : 'Date of birth'}<input type="date" autoComplete={DEMO_MODE ? 'off' : 'bday'} value={form.date_of_birth} onChange={(event) => setForm({ ...form, date_of_birth: event.target.value })} /></label>
-          <label>{DEMO_MODE ? 'Fictional mobile number' : 'Mobile number'}<input type="tel" inputMode="numeric" autoComplete={DEMO_MODE ? 'off' : 'tel'} maxLength={11} placeholder={DEMO_MODE ? '017XXXXXXXX (fictional)' : '017XXXXXXXX'} value={form.phone_number} onChange={(event) => setForm({ ...form, phone_number: event.target.value.replace(/\D/g, '').slice(0, 11) })} /></label>
+          <label>Date of birth<input type="date" autoComplete={DEMO_MODE ? 'off' : 'bday'} value={form.date_of_birth} onChange={(event) => setForm({ ...form, date_of_birth: event.target.value })} /></label>
+          <label>Mobile number<input type="tel" inputMode="numeric" autoComplete={DEMO_MODE ? 'off' : 'tel'} maxLength={11} placeholder="017XXXXXXXX" value={form.phone_number} onChange={(event) => setForm({ ...form, phone_number: event.target.value.replace(/\D/g, '').slice(0, 11) })} /></label>
         </div>
         <label>Account type<select value={form.account_type} onChange={(event) => setForm({ ...form, account_type: event.target.value === 'current' ? 'current' : 'savings' })}><option value="savings">Savings account</option><option value="current">Current account</option></select></label>
         {!DEMO_MODE && <label>Email for e-statements <span className="optional">(optional)</span><input type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>}
@@ -277,8 +275,8 @@ function RegistrationFlow() {
         <button className="button button-primary auth-submit">Continue to mobile verification <ArrowUpRight size={17} /></button>
       </form>}
       {step === 2 && <form onSubmit={verifyOtp}>
-        <div className="step-explainer">        <span className="step-icon"><Smartphone size={18} /></span><div><b>{DEMO_MODE ? 'Simulated mobile verification' : 'Verify your mobile'}</b><small>{DEMO_MODE ? 'Use the shared demo code; no SMS is sent.' : 'Enter the one-time code to confirm your number.'}</small></div></div>
-        {DEMO_MODE && <div className="otp-demo-banner"><BadgeCheck size={16} /> Demo OTP: <strong>{DEMO_OTP}</strong> · No SMS is sent</div>}
+        <div className="step-explainer">        <span className="step-icon"><Smartphone size={18} /></span><div><b>Verify your mobile</b><small>{DEMO_MODE ? 'SMS delivery is unavailable in this environment.' : 'Enter the one-time code to confirm your number.'}</small></div></div>
+        {DEMO_MODE && <div className="otp-demo-banner"><BadgeCheck size={16} /> Verification code: <strong>{DEMO_OTP}</strong> · SMS unavailable</div>}
         <label className="pin-label">6-digit verification code</label>
         <PinInput label="Mobile verification OTP" value={otp} onChange={setOtp} autoFocus />
         {error && <div className="form-error" role="alert">{error}</div>}
@@ -331,7 +329,7 @@ function AppLayout() {
       </aside>
       <div className="main-column">
         <header className="topbar"><button className="menu-toggle icon-btn" onClick={() => setMobileNav(!mobileNav)} aria-label="Toggle menu">{mobileNav ? <X size={20} /> : <Menu size={20} />}</button><div className="breadcrumb">Workspace <span>/</span> <b>{pageName}</b></div><div className="topbar-actions"><span className="secure-label"><ShieldCheck size={15} /> Secure session</span><button className="icon-btn notification-btn" aria-label="Notifications"><Bell size={18} /><i /></button><span className="avatar avatar-small">{initials(user?.full_name)}</span></div></header>
-        <main className="page-content">{DEMO_MODE && <div className="demo-mode-banner" role="note">Course demo only. Balances and transfers are simulated; use fictional identity details.</div>}{staffUser ? <Protected admin><AdminPage /></Protected> : <Routes>
+        <main className="page-content">{DEMO_MODE && <div className="demo-mode-banner" role="note">Sandbox environment · Balances and transfers are simulated; no real funds move.</div>}{staffUser ? <Protected admin><AdminPage /></Protected> : <Routes>
           <Route path="/" element={staffUser ? <Navigate to="/admin" replace /> : <Dashboard />} />
           <Route path="/transfer" element={<TransferPage />} />
           <Route path="/requests" element={<RequestPage />} />
@@ -339,7 +337,7 @@ function AppLayout() {
           <Route path="/calculator" element={<CalculatorPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>}</main>
-        <footer className="app-footer"><span>© 2025 Webebank</span><span><ShieldCheck size={14} /> {DEMO_MODE ? 'Simulated balances only' : 'Your deposits are protected'}</span><a href="#support">Support</a></footer>
+        <footer className="app-footer"><span>© 2025 Webebank</span><span><ShieldCheck size={14} /> {DEMO_MODE ? 'Sandbox · Simulated transactions' : 'Account security'}</span><a href="#support">Support</a></footer>
       </div>
     </div>
   )
@@ -425,7 +423,7 @@ function TransferPage() {
   const confirmTransfer = () => {
     setOtpError('')
     if (otp !== DEMO_OTP) {
-      setOtpError('That verification code is incorrect. Check the demo code and try again.')
+      setOtpError('That verification code is incorrect. Check the code shown and try again.')
       return
     }
     setMessage('')
@@ -489,7 +487,7 @@ function TransactionOtpModal({ otp, onChange, error, busy, onCancel, onConfirm }
         <span className="eyebrow">TRANSACTION SECURITY</span>
         <h2 id="transaction-otp-title">Verify this transfer</h2>
         <p>Enter the one-time code to authorize this payment.</p>
-        {DEMO_MODE && <div className="otp-demo-banner"><BadgeCheck size={16} /> Demo OTP: <strong>{DEMO_OTP}</strong> · No SMS is sent</div>}
+        {DEMO_MODE && <div className="otp-demo-banner"><BadgeCheck size={16} /> Verification code: <strong>{DEMO_OTP}</strong> · SMS unavailable</div>}
         <PinInput label="Transaction verification OTP" value={otp} onChange={onChange} autoFocus disabled={busy} />
         {error && <div className="form-error" role="alert">{error}</div>}
         <div className="modal-actions"><button type="button" className="button button-outline" onClick={onCancel} disabled={busy}>Cancel</button><button type="button" className="button button-primary" onClick={onConfirm} disabled={busy || otp.length !== 6}>{busy ? 'Authorizing…' : 'Authorize transfer'} <ArrowUpRight size={16} /></button></div>

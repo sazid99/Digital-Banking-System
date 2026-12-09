@@ -118,7 +118,7 @@ function StaffLoginForm() {
           <button className="button button-primary auth-submit" disabled={busy}>
             {busy ? 'Signing in…' : 'Secure staff sign in'}<ArrowUpRight size={17} />
           </button>
-          {import.meta.env.DEV && <p className="demo-hint"><BadgeCheck size={16} /> Local demo: Staff ID 10000001 · password LocalOnly-Admin-456</p>}
+          {import.meta.env.DEV && <p className="demo-hint"><BadgeCheck size={16} /> Local development access: Staff ID 10000001 · password LocalOnly-Admin-456</p>}
           <p className="auth-switch">Customer? <Link to="/login">Go to customer sign in</Link></p>
         </form>
         <div className="auth-legal">© 2025 Webebank · Staff access</div>
